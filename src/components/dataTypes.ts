@@ -28,6 +28,7 @@ export type GameActionsTypes = {
 
 export type GameSessionInventoryTypes = {
   inventory: ItemTypes[]
+  credits: number
 }
 
 export type SessionIdTypes = {
@@ -78,6 +79,47 @@ export type ShopTypes = ShopConfigTypes & {
   id: ShopRowTypes['id']
 }
 
+
+// a rectangle in interior-image pixels, measured from its top-left corner
+export type RectTypes = {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+// one piece of furniture or decor, drawn from the interior's atlas with its origin at the
+// bottom centre: (x, y) is where it stands on the floor
+export type InteriorItemTypes = {
+  frame: string
+  x: number
+  y: number
+  // 'wall' and 'floor' pieces never block and always draw under the player;
+  // anything else is depth-sorted against the player by y
+  layer?: 'wall' | 'floor'
+  // the blocked footprint, measured up from (x, y)
+  collider?: { width: number, height: number }
+}
+
+// the overlays the house opens over the game
+export type HousePanelTypes = 'contact' | 'about'
+
+// a spot the player walks into and presses O at: the shop's checkout kiosk, or one of the
+// house's panels. The prompt is drawn at (x, y) in interior-image pixels.
+export type InteriorInteractionTypes = {
+  kind: 'checkout' | HousePanelTypes
+  area: RectTypes
+  prompt: { x: number, y: number, text: string }
+}
+
+export type ShopInteriorTypes = {
+  room: { key: string, url: string }
+  items: { key: string, textureURL: string, atlasURL: string, list: InteriorItemTypes[] }
+  spawn: { x: number, y: number }
+  exit: RectTypes
+  interactions: InteriorInteractionTypes[]
+  walls: RectTypes[]
+}
 
 export type ShopFrameTypes = {
   name: string
