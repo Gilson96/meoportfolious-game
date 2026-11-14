@@ -6,44 +6,8 @@ import instance from "./useAxios";
 
 const toProxyPath = (url: string) => new URL(url, window.location.origin).pathname;
 
-// export const useGetItem = (itemId: number) => {
-//   const { isLoading, isFetching, error, data, isError } = useQuery<ItemTypes>({
-//     queryKey: ["item", itemId],
-//     queryFn: () =>
-//       axios
-//         .get(
-//           `/item/${itemId}`, {
-//         }
-//         )
-//         .then((res) => {
-//           const item: ItemTypes = {
-//             ...res.data,
-//             textureURL: toProxyPath(res.data.textureURL),
-//             atlasURL: toProxyPath(res.data.atlasURL),
-//           };
+const isSessionRejected = (err: unknown) => isAxiosError(err) && err.response?.status === 401;
 
-//           const {
-//             updateShop_id,
-//             updateExternal_variant_id,
-//             updateSprite_key,
-//             updateTextureURL,
-//             updateAtlasURL,
-//             updateActive,
-//           } = useItem.getState()
-
-//           updateShop_id(item.shop_id)
-//           updateExternal_variant_id(item.external_variant_id)
-//           updateSprite_key(item.sprite_key)
-//           updateTextureURL(item.textureURL)
-//           updateAtlasURL(item.atlasURL)
-//           updateActive(item.active)
-
-//           return item;
-//         })
-//   });
-
-//   return { isLoading, isFetching, error, item: data, isError };
-// };
 
 export const useGetGameSession = () => {
   const gameSessionId = useSessionId((state) => state.gameSessionId) ?? ''
@@ -51,15 +15,26 @@ export const useGetGameSession = () => {
   const { isLoading, isFetching, error, data, isError } = useQuery<GameSessionTypes & GameSessionInventoryTypes>({
     queryKey: ["gameSession", gameSessionId],
     queryFn: () =>
-      instance.get(`/game-session`).then((res) => ({
-        ...res.data,
-        inventory: res.data.inventory.map((item: ItemTypes) => ({
-          ...item,
-          textureURL: toProxyPath(item.textureURL),
-          atlasURL: toProxyPath(item.atlasURL),
-        })),
-      })),
+      instance
+        .get(`/game-session`)
+        .then((res) => ({
+          ...res.data,
+          inventory: res.data.inventory.map((item: ItemTypes) => ({
+            ...item,
+            textureURL: toProxyPath(item.textureURL),
+            atlasURL: toProxyPath(item.atlasURL),
+          })),
+        }))
+        .catch((err) => {
+          // The backend rejects missing, unknown and expired (1h) sessions with 401.
+          // Drop the stored id so useSaveGameSession creates a fresh one. Only clear it
+          // if it's still the id that failed, so a late response can't wipe a newer session.
+          const { gameSessionId: current, updateGameSessionId } = useSessionId.getState()
+          if (isSessionRejected(err) && current === gameSessionId) updateGameSessionId(null)
+          throw err
+        }),
     enabled: !!gameSessionId,
+    retry: (failureCount, err) => !isSessionRejected(err) && failureCount < 3,
   });
 
   return { isLoading, isFetching, error, gameSession: data, isError };
