@@ -1,4 +1,7 @@
 import type { ResourceTypes } from "../dataTypes";
+import type MainScene from "../MainScene/MainScene";
+
+const UI_DEPTH = 100_000
 
 type ResourceData = {
     scene: Phaser.Scene;
@@ -11,8 +14,6 @@ export default class Resource extends Phaser.Physics.Matter.Sprite {
         const { frame, x, y, radius = null, collider, ground = false, scale = 1 } = resource
         super(scene.matter.world, x, y, 'resources', frame)
         this.scene.add.existing(this)
-        // scale before swapping in the collider: matter scales the current body along with the sprite,
-        // so doing it now leaves the collider at the map-pixel size given in the data
         this.setScale(scale)
 
         // @ts-ignore
@@ -22,15 +23,39 @@ export default class Resource extends Phaser.Physics.Matter.Sprite {
             : Bodies.circle(x, y, radius, { label: 'resourceCollider' })
         this.setExistingBody(body)
         this.setStatic(true)
-        // a sensor body still exists for matter but never blocks the player
         this.setSensor(ground)
 
-        // matter resets the origin when a body is set, so re-apply the pivot from the atlas
         const { customPivot, pivotX, pivotY } = this.frame
         this.setOrigin(customPivot ? pivotX : 0.5, customPivot ? pivotY : 0.5)
-        // origin sits at the base, so whatever is lower on the map is drawn in front;
-        // ground decorations share the tilemap's depth and draw just above it
         this.setDepth(ground ? 0 : this.y)
+    }
+
+    addMailbox(scene: MainScene) {
+        const { x, y } = this
+        const zone = scene.matter.add.rectangle(x, y - 6, 44, 40, { isStatic: true, isSensor: true, label: 'mailboxZone' })
+        scene.mailboxPrompt = scene.add.text(x, y + 14, 'Press O to contact me', {
+            fontSize: '12px',
+            color: '#ffffff',
+            backgroundColor: '#000000aa',
+            padding: { x: 6, y: 4 }
+        }).setOrigin(0.5).setDepth(UI_DEPTH).setVisible(false)
+
+        scene.matterCollision?.addOnCollideStart({
+            objectA: scene.player.playerCollider,
+            objectB: zone,
+            callback: () => {
+                scene.nearMailbox = true
+                scene.mailboxPrompt?.setVisible(scene.input.keyboard!.enabled)
+            }
+        })
+        scene.matterCollision?.addOnCollideEnd({
+            objectA: scene.player.playerCollider,
+            objectB: zone,
+            callback: () => {
+                scene.nearMailbox = false
+                scene.mailboxPrompt?.setVisible(false)
+            }
+        })
     }
 
     static preload(scene: Phaser.Scene) {

@@ -1,13 +1,37 @@
 import type { ItemTypes, PlayerTypes } from "../dataTypes";
 
+export const WALK_DIRECTIONS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east']
+
+export function directionFromAngle(angle: number) {
+    return WALK_DIRECTIONS[(Math.round(angle / (Math.PI / 4)) + 8) % 8]
+}
+
+export function createWalkAnimations(scene: Phaser.Scene, textureKey: string) {
+    const frameNames = scene.textures.get(textureKey).getFrameNames()
+    WALK_DIRECTIONS.forEach((direction) => {
+        const key = `${textureKey}_${direction}_walk`
+        if (scene.anims.exists(key)) return
+        const frames = frameNames
+            .filter((name) => name.startsWith(`${direction}_frame_`))
+            .sort()
+            .map((name) => ({ key: textureKey, frame: name }))
+        if (frames.length === 0) return
+        scene.anims.create({ key, frames, frameRate: 8, repeat: -1 })
+    })
+}
+
 export default class Player extends Phaser.Physics.Matter.Sprite {
     inputKeys!: Record<string, Phaser.Input.Keyboard.Key>;
     playerCollider!: MatterJS.BodyType;
-    
+    textureKey: string;
+    facing = 'south';
+
     constructor(data: PlayerTypes) {
         const { scene, x, y, texture, frame, isStatic = false } = data
         super(scene.matter.world, x, y, texture, frame)
+        this.textureKey = texture
         this.scene.add.existing(this)
+        createWalkAnimations(scene, texture)
 
         // @ts-ignore
         const { Body, Bodies } = Phaser.Physics.Matter.Matter
@@ -24,7 +48,6 @@ export default class Player extends Phaser.Physics.Matter.Sprite {
     static preload(scene: Phaser.Scene) {
         const item: ItemTypes = scene.registry.get('equippedItem')
         scene.load.atlas(item.sprite_key, item.textureURL, item.atlasURL)
-        // scene.load.animation('male_anim', '../../assets/player/male_anim.json')
     }
 
     update() {
@@ -43,17 +66,19 @@ export default class Player extends Phaser.Physics.Matter.Sprite {
             playerVelocity.y = 1
         }
 
+        const isMoving = playerVelocity.lengthSq() > 0
         playerVelocity.normalize();
         playerVelocity.scale(speed)
         this.setVelocity(playerVelocity.x, playerVelocity.y)
         // sort against resources by where the collider is, the same point they sort by
         this.setDepth(this.y)
 
-        //Choose between walking animation or idle 
-        // if(Math.abs(this.getVelocity().x) > 0.1 || Math.abs(this.getVelocity().y) > 0.1) {
-        //     this.anims.play('male_walk', true);
-        // } else {
-        //     this.anims.play('male_idle', true);
-        // }
+        if (isMoving) {
+            this.facing = directionFromAngle(Math.atan2(playerVelocity.y, playerVelocity.x))
+            this.anims.play(`${this.textureKey}_${this.facing}_walk`, true)
+        } else {
+            this.anims.stop()
+            this.setFrame(`${this.facing}_frame_000`)
+        }
     }
 }

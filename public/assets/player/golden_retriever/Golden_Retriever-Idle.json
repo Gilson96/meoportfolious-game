@@ -1,0 +1,45 @@
+{
+  "character": {
+    "id": "32b98337-18e1-466a-bdbc-1c051c303b9e",
+    "name": "Idle",
+    "prompt": "Golden retriever dog, friendly, fluffy golden fur, dark brown nose, floppy ears, wagging tail",
+    "size": {
+      "width": 92,
+      "height": 92
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Golden_Retriever-Idle.png",
+    "cell_size": {
+      "width": 92,
+      "height": 92
+    },
+    "sheet_size": {
+      "width": 736,
+      "height": 92
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-11-29T15:24:27.926357+00:00"
+}

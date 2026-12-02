@@ -50,7 +50,6 @@ export type ContactMessageTypes = {
     name: string
     email: string
     message: string
-    // a field people never see; bots fill it in, and the backend drops those
     website: string
 }
 

@@ -21,6 +21,12 @@ export default defineConfig({
         changeOrigin: true,
         headers: { "ngrok-skip-browser-warning": "true" },
       },
+      // Laravel Reverb (WebSocket server on :8080). Echo connects to the dev
+      // server at /app/{key}; Vite upgrades and forwards it to Reverb.
+      "/app/": {
+        target: "ws://localhost:8080",
+        ws: true,
+      },
     },
   }
 })

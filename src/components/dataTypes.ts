@@ -88,7 +88,7 @@ export type RectTypes = {
   height: number
 }
 
-// one piece of furniture or decor, drawn from the interior's atlas with its origin at the
+// one piece of furniture or decor, drawn from the resources atlas with its origin at the
 // bottom centre: (x, y) is where it stands on the floor
 export type InteriorItemTypes = {
   frame: string
@@ -112,18 +112,15 @@ export type InteriorInteractionTypes = {
   prompt: { x: number, y: number, text: string }
 }
 
+// the room picture and the furniture of an interior, all frames of the resources atlas
+export type InteriorResourcesTypes = {
+  room: string
+  items: InteriorItemTypes[]
+}
+
 export type ShopInteriorTypes = {
-  room: { key: string, url: string }
-  items: { key: string, textureURL: string, atlasURL: string, list: InteriorItemTypes[] }
   spawn: { x: number, y: number }
   exit: RectTypes
   interactions: InteriorInteractionTypes[]
   walls: RectTypes[]
-}
-
-export type ShopFrameTypes = {
-  name: string
-  shopId: ShopTypes['id']
-  shopLink: string
-  provider: ShopTypes['provider']
 }

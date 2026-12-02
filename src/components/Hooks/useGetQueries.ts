@@ -12,7 +12,7 @@ const isSessionRejected = (err: unknown) => isAxiosError(err) && err.response?.s
 export const useGetGameSession = () => {
   const gameSessionId = useSessionId((state) => state.gameSessionId) ?? ''
 
-  const { isLoading, isFetching, error, data, isError } = useQuery<GameSessionTypes & GameSessionInventoryTypes>({
+  const { isLoading, isFetching, error, data, isError, refetch } = useQuery<GameSessionTypes & GameSessionInventoryTypes>({
     queryKey: ["gameSession", gameSessionId],
     queryFn: () =>
       instance
@@ -37,7 +37,7 @@ export const useGetGameSession = () => {
     retry: (failureCount, err) => !isSessionRejected(err) && failureCount < 3,
   });
 
-  return { isLoading, isFetching, error, gameSession: data, isError };
+  return { isLoading, isFetching, error, gameSession: data, isError,refetch};
 };
 
 export const useGetShop = () => {

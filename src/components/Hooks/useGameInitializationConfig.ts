@@ -4,8 +4,8 @@ import { useDeleteShopSession, usePostGameSession, usePostShopSession } from "./
 import MainScene from "../MainScene/MainScene"
 import { PhaserMatterCollisionPlugin } from "phaser-matter-collision-plugin"
 import { useGetGameSession, useGetShop } from './useGetQueries'
-import { useSessionId } from './store'
-import type { HousePanelTypes, ShopFrameTypes } from '../dataTypes'
+import { useGameSession, useSessionId } from './store'
+import type { HousePanelTypes, ShopTypes } from '../dataTypes'
 import StoreScene from '../MainScene/ShopScene'
 
 // Creates a game session whenever there isn't one: on a new tab, and again
@@ -28,13 +28,12 @@ export const useSaveGameSession = () => {
   return { isError }
 }
 
-export const useShopSession = (frame: ShopFrameTypes | null) => {
+export const useShopSession = (shopId: ShopTypes['id'] | null) => {
   const { mutate: openShopSession } = usePostShopSession()
   const { mutate: closeShopSession } = useDeleteShopSession()
-  const shopId = frame?.shopId
 
   useEffect(() => {
-    if (shopId === undefined) return
+    if (shopId === null) return
     openShopSession(shopId)
 
     return () => {
@@ -46,16 +45,16 @@ export const useShopSession = (frame: ShopFrameTypes | null) => {
 export const usePhaserGameConfig = (containerRef: RefObject<HTMLDivElement | null>, gameRef: RefObject<Phaser.Game | null>) => {
   const { gameSession, isError: sessionError } = useGetGameSession()
   const { shops, isError: shopsError } = useGetShop()
-  const [frame, setFrame] = useState<ShopFrameTypes | null>(null)
+  const [shopId, setShopId] = useState<ShopTypes['id'] | null>(null)
   const [panel, setPanel] = useState<HousePanelTypes | null>(null)
   const [progress, setProgress] = useState(0)
   const [ready, setReady] = useState(false)
+  const [checkout, setCheckout] = useState<'open' | 'closed' | null>(null)
   const hasSession = !!gameSession
   const hasShops = !!shops
 
   useEffect(() => {
     if (gameRef.current || !containerRef.current || !gameSession || !shops) return
-  
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       backgroundColor: '#333333',
@@ -68,7 +67,7 @@ export const usePhaserGameConfig = (containerRef: RefObject<HTMLDivElement | nul
       physics: {
         default: 'matter',
         matter: {
-          debug: true,
+          // debug: true,
           gravity: { x: 0, y: 0 }
         }
       },
@@ -83,26 +82,31 @@ export const usePhaserGameConfig = (containerRef: RefObject<HTMLDivElement | nul
       },
       callbacks: {
         preBoot: (game) => {
-          game.registry.set('equippedItem', gameSession.inventory[0])
+          const equippedSlug = useGameSession.getState().equipped_item_slug
+          const equippedItem = gameSession.inventory.find((item) => item.sprite_key === equippedSlug) ?? gameSession.inventory[0]
+          game.registry.set('equippedItem', equippedItem)
           game.registry.set('credits', gameSession.credits)
           game.registry.set('shops', shops)
         }
       }
     })
-
     gameRef.current = game
-    game.events.on('open-frame', (data: ShopFrameTypes) => setFrame(data))
-    game.events.on('close-frame', () => setFrame(null))
+    game.events.on('open-shop-session', (id: ShopTypes['id']) => setShopId(id))
+    game.events.on('close-shop-session', () => setShopId(null))
     game.events.on('open-panel', (kind: HousePanelTypes) => setPanel(kind))
     game.events.on('load-progress', setProgress)
     game.events.once('scene-ready', () => setReady(true))
+    game.events.on('checkout-open', () => setCheckout('open'))
+    game.events.on('checkout-closed', () => setCheckout('closed'))
 
     return () => {
-      game.events.off('open-frame')
-      game.events.off('close-frame')
+      game.events.off('open-shop-session')
+      game.events.off('close-shop-session')
       game.events.off('open-panel')
       game.events.off('load-progress')
       game.events.off('scene-ready')
+      game.events.off('checkout-open')
+      game.events.off('checkout-closed')
       game.destroy(true)
       gameRef.current = null
     }
@@ -119,5 +123,5 @@ export const usePhaserGameConfig = (containerRef: RefObject<HTMLDivElement | nul
     gameRef.current?.events.emit('close-panel')
   }, [gameRef])
 
-  return { frame, panel, closePanel, progress, ready, isError: sessionError || shopsError }
+  return { shopId, panel, closePanel, progress, ready, checkout, isError: sessionError || shopsError }
 }

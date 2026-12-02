@@ -3,7 +3,21 @@
     "allow": [
       "Bash(npm ls *)",
       "Bash(git checkout *)",
-      "Bash(npx tsc *)"
+      "Bash(npx tsc *)",
+      "Read(//Users/gilson/Library/Caches/**)",
+      "Read(//Applications/Google Chrome.app/**)",
+      "Bash(curl -s localhost:9333/json/list)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" localhost:5199)",
+      "Bash(ls)",
+      "Bash(node cdp.mjs)",
+      "Bash(curl -s -o /dev/null -w \"vite %{http_code}\\\\n\" localhost:5199)",
+      "Bash(curl -s -o /dev/null -w \"chrome %{http_code}\\\\n\" localhost:9333/json/version)",
+      "Bash(timeout 40 node /private/tmp/claude-501/-Users-gilson-Documents-Projects-meoportfolious-game/62ffa15c-c54a-4b1a-bc49-2597abfc4faf/scratchpad/cdp.mjs)",
+      "Bash(node /private/tmp/claude-501/-Users-gilson-Documents-Projects-meoportfolious-game/62ffa15c-c54a-4b1a-bc49-2597abfc4faf/scratchpad/cdp.mjs)",
+      "Bash(pkill -f \"vite --port 5199\")",
+      "Bash(pkill -f \"remote-debugging-port=9333\")",
+      "Bash(python3 -c \"import json;m=json.load\\(open\\('public/assets/map.tmj'\\)\\);print\\(m['width'],m['height'],m['tilewidth'],m['tileheight']\\)\")",
+      "Bash(git check-ignore *)"
     ]
   }
 }

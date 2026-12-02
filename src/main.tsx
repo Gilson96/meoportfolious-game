@@ -3,6 +3,7 @@ import "./index.css"
 import App from "./App.tsx"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
+import './components/Hooks/useEchoinstance'
 
 axios.defaults.baseURL = "/api";
 
