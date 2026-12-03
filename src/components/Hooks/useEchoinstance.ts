@@ -1,16 +1,11 @@
-import { configureEcho } from "@laravel/echo-react";
-
-// Reverb runs on localhost:8080 and is reached through the Vite dev server's
-// "/app/" WebSocket proxy (see vite.config.ts), so connect back to this page's
-// own host and port instead of a separate Reverb host.
-const pagePort = Number(window.location.port) || undefined;
+import { configureEcho } from "@laravel/echo-react"
 
 configureEcho({
-    broadcaster: "reverb",
-    key: import.meta.env.VITE_REVERB_APP_KEY,
-    wsHost: window.location.hostname,
-    wsPort: pagePort ?? 80,
-    wssPort: pagePort ?? 443,
-    forceTLS: window.location.protocol === "https:",
-    enabledTransports: ["ws", "wss"],
+  broadcaster: "reverb",
+  key: import.meta.env.VITE_REVERB_APP_KEY,
+  wsHost: import.meta.env.VITE_REVERB_HOST,
+  wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
+  wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
+  forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? "https") === "https",
+  enabledTransports: ["ws", "wss"],
 })
