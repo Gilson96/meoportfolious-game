@@ -19,12 +19,6 @@ export default defineConfig({
           "https://meoportfolious-backend-production-ojb8n3.laravel.cloud",
         changeOrigin: true,
       },
-      "/app/": {
-        target: process.env.VITE_REVERB_HOST,
-        ws: true,
-        changeOrigin: true,
-        secure: true,
-      },
     },
   },
 })
