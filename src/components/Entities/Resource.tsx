@@ -59,6 +59,6 @@ export default class Resource extends Phaser.Physics.Matter.Sprite {
     }
 
     static preload(scene: Phaser.Scene) {
-        scene.load.atlas('resources', '/assets/resources/resources_packed.png', '/assets/resources/resources_atlas.json')
+        scene.load.atlas('resources', `${import.meta.env.VITE_ASSETS_URL}/Resources/resources_packed.png`, `${import.meta.env.VITE_ASSETS_URL}/Resources/resources_atlas.json`)
     }
 }
