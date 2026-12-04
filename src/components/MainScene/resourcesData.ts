@@ -39,16 +39,22 @@ const quincunx = (frame: string, fromX: number, toX: number, fromY: number, rows
 const flowerBed = (fromX: number, toX: number, fromY: number, rows: number): ResourceTypes[] =>
     quincunx('flower-bush', fromX, toX, fromY, rows).map((flower) => ({ ...flower, ground: true }))
 
+// the trunk is about 24px wide at the base, which is where a tree's origin sits
+const TREE_RADIUS = 10
+// raised so the circle sits on the trunk instead of half below the tree's feet
+const TREE_COLLIDER_OFFSET = 8
+const LAMP_COLLIDER_OFFSET = 8
+
 export const resourcesData: ResourceTypes[] = [
-    { frame: 'tree', x: 120, y: 100 },
-    { frame: 'tree', x: 220, y: 550 },
-    { frame: 'tree', x: 220, y: 100 },
-    { frame: 'tree', x: 240, y: 400 },
-    { frame: 'tree', x: 700, y: 220 },
-    { frame: 'tree', x: 730, y: 420 },
-    { frame: 'tree', x: 730, y: 600 },
-    { frame: 'tree', x: 940, y: 280 },
-    { frame: 'tree', x: 940, y: 380 },
+    { frame: 'tree', x: 120, y: 100, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 220, y: 550, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 220, y: 100, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 240, y: 400, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 700, y: 220, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 730, y: 420, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 730, y: 600, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 940, y: 280, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
+    { frame: 'tree', x: 940, y: 380, radius: TREE_RADIUS, colliderOffsetY: TREE_COLLIDER_OFFSET },
     
     ...fenceRow('south', 40, 1, 252),
     ...fenceRow('south', 40, 2, 310),
@@ -73,12 +79,12 @@ export const resourcesData: ResourceTypes[] = [
 
     { frame: 'fountain', x: 480, y: 432, collider: { width: 104, height: 74 } },
 
-    { frame: 'lamp-post', x: 412, y: 386, radius: 6 },
-    { frame: 'lamp-post', x: 548, y: 386, radius: 6 },
-    { frame: 'lamp-post', x: 290, y: 360, radius: 6 },
-    { frame: 'lamp-post', x: 290, y: 480, radius: 6 },
+    { frame: 'lamp-post', x: 412, y: 386, radius: 6, colliderOffsetY: LAMP_COLLIDER_OFFSET },
+    { frame: 'lamp-post', x: 548, y: 386, radius: 6, colliderOffsetY: LAMP_COLLIDER_OFFSET },
+    { frame: 'lamp-post', x: 290, y: 360, radius: 6, colliderOffsetY: LAMP_COLLIDER_OFFSET },
+    { frame: 'lamp-post', x: 290, y: 480, radius: 6, colliderOffsetY: LAMP_COLLIDER_OFFSET },
 
-    { frame: 'bench', x: 235, y: 460, scale: 1.2, collider: { width: 36, height: 20 } },
+    { frame: 'bench', x: 235, y: 460, scale: 1.2, collider: { width: 35, height: 70 }, colliderOffsetY: 30 },
 
     { frame: 'mailbox', x: 612, y: 306, collider: { width: 10, height: 6 } },
 

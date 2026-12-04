@@ -47,7 +47,7 @@ export type SessionIdActionsTypes = {
 }
 
 export type PlayerTypes = {
-  scene: { matter: { world: Phaser.Physics.Matter.World } }
+  scene: Phaser.Scene
   x: number
   y: number
   texture: string
@@ -60,6 +60,8 @@ export type ResourceTypes = {
   x: number
   y: number
   radius?: number
+  // raises the collider above the sprite's origin (in world pixels) without moving the sprite
+  colliderOffsetY?: number
   collider?: { width: number; height: number }
   ground?: boolean
   scale?: number

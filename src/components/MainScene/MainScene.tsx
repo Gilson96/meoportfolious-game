@@ -56,7 +56,7 @@ export default class MainScene extends Phaser.Scene {
     // player
     this.player = new Player({
       scene: this,
-      x: 700,
+      x: 300,
       y: 300,
       texture:
         useGameSession.getState().equipped_item_slug.length === 0
@@ -81,7 +81,7 @@ export default class MainScene extends Phaser.Scene {
         shop: shopData,
       })
       const prompt = this.add
-        .text(shop.x, shop.y + 20, "Press E to enter shop", {
+        .text(shop.anchor.x, shop.anchor.y + 20, "Press E to enter shop", {
           fontSize: "12px",
           color: "#ffffff",
           backgroundColor: "#000000aa",

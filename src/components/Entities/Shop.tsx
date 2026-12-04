@@ -10,12 +10,48 @@ type ShopData = {
   isStatic?: boolean
 }
 
+// Shops are a solid rectangle the size of their sprite by default. A shop listed here has a stairs
+// up to its door, so instead it only has a circle collider right at the door (offset from the
+// sprite's centre, in the sprite's own pixels) and the player is always drawn on top of it.
+const DOOR_COLLIDERS: Record<
+  ShopTypes["sprite_key"],
+  { offsetX: number; offsetY: number; radius: number }
+> = {
+  my_house: { offsetX: 0, offsetY: 35, radius: 14 },
+}
+
 export default class Shop extends Phaser.Physics.Matter.Sprite {
+  // where the shop sprite is centred, which is not where the body is for door colliders
+  anchor: { x: number; y: number }
+
   constructor(data: ShopData) {
     const { scene, x, y, shop, isStatic = true } = data
     super(scene.matter.world, x, y, shop.sprite_key, shop.sprite_key)
+    this.anchor = { x, y }
     this.scene.add.existing(this)
     this.setScale(SHOP_SCALE)
+
+    const door = DOOR_COLLIDERS[shop.sprite_key]
+    if (door) {
+      const width = this.width * SHOP_SCALE
+      const height = this.height * SHOP_SCALE
+      const offsetX = door.offsetX * SHOP_SCALE
+      const offsetY = door.offsetY * SHOP_SCALE
+      // @ts-ignore
+      const { Bodies } = Phaser.Physics.Matter.Matter
+      // The sprite is drawn at its body's position, so the origin moves the art back over (x, y).
+      this.setExistingBody(
+        Bodies.circle(x + offsetX, y + offsetY, door.radius * SHOP_SCALE, {
+          label: "shopDoorCollider",
+        })
+      )
+      this.setStatic(isStatic)
+      this.setOrigin(0.5 + offsetX / width, 0.5 + offsetY / height)
+      // below every y-sorted object, so the player and the stairs' visitors stay on top
+      this.setDepth(1)
+      return
+    }
+
     this.setStatic(isStatic)
     this.setDepth(this.getBottomCenter().y!)
   }
