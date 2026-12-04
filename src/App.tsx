@@ -7,11 +7,12 @@ import { ContactPanel } from './components/House/ContactPanel'
 import { AboutPanel } from './components/House/AboutPanel'
 import { CreditsHud } from './components/House/CreditsHud'
 import { GameSessionEvents } from './components/Hooks/useEcho'
+import { ArcadeOverlay } from './components/House/ArcadeOverlay'
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
-  const { shopId, panel, closePanel, progress, ready, checkout, isError } = usePhaserGameConfig(containerRef, gameRef);
+  const { shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)
@@ -30,6 +31,7 @@ export function App() {
       <div ref={containerRef} className="h-full w-full" />
       <GameSessionEvents onUpdate={() => { setPurchased(true); gameRef.current?.events.emit('close-checkout') }} onPet={(pet) => { gameRef.current?.events.emit('pet-purchased', pet); gameRef.current?.events.emit('close-checkout') }} />
       {loadingDone && <CreditsHud />}
+      {arcadeGame && <ArcadeOverlay game={arcadeGame} onClose={closeArcade} />}
       {checkout === 'open' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <PixelSpinner />

@@ -9,7 +9,7 @@ import MainScene from "../MainScene/MainScene"
 import { PhaserMatterCollisionPlugin } from "phaser-matter-collision-plugin"
 import { useGetGameSession, useGetShop } from "./useGetQueries"
 import { useGameSession, useSessionId } from "./store"
-import type { HousePanelTypes, ShopTypes } from "../dataTypes"
+import type { ArcadeGameTypes, HousePanelTypes, ShopTypes } from "../dataTypes"
 import StoreScene from "../MainScene/ShopScene"
 
 export const useSaveGameSession = () => {
@@ -54,6 +54,7 @@ export const usePhaserGameConfig = (
   const [panel, setPanel] = useState<HousePanelTypes | null>(null)
   const [progress, setProgress] = useState(0)
   const [ready, setReady] = useState(false)
+  const [arcadeGame, setArcadeGame] = useState<ArcadeGameTypes | null>(null)
   const [checkout, setCheckout] = useState<"open" | "closed" | null>(null)
   const hasSession = !!gameSession
   const hasShops = !!shops
@@ -106,6 +107,7 @@ export const usePhaserGameConfig = (
     game.events.on("open-panel", (kind: HousePanelTypes) => setPanel(kind))
     game.events.on("load-progress", setProgress)
     game.events.once("scene-ready", () => setReady(true))
+    game.events.on("arcade-play", (name: ArcadeGameTypes) => setArcadeGame(name))
     game.events.on("checkout-open", () => setCheckout("open"))
     game.events.on("checkout-closed", () => setCheckout("closed"))
 
@@ -115,6 +117,7 @@ export const usePhaserGameConfig = (
       game.events.off("open-panel")
       game.events.off("load-progress")
       game.events.off("scene-ready")
+      game.events.off("arcade-play")
       game.events.off("checkout-open")
       game.events.off("checkout-closed")
       game.destroy(true)
@@ -132,7 +135,14 @@ export const usePhaserGameConfig = (
     gameRef.current?.events.emit("close-panel")
   }, [gameRef])
 
+  const closeArcade = useCallback(() => {
+    setArcadeGame(null)
+    gameRef.current?.events.emit("close-arcade")
+  }, [gameRef])
+
   return {
+    arcadeGame,
+    closeArcade,
     shopId,
     panel,
     closePanel,

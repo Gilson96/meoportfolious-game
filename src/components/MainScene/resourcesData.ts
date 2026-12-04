@@ -140,7 +140,7 @@ export const interiorResourcesData: Record<ShopTypes['sprite_key'], InteriorReso
             { frame: 'pet-shop-belt', x: 411, y: 151, collider: { width: 36, height: 16 } },
             { frame: 'pet-shop-kiosk', x: 452, y: 151, collider: { width: 40, height: 46 } },
 
-            // middle: the kiosk's front is kept clear
+            // middle
             { frame: 'pet-shop-cat-tree', x: 60, y: 251, collider: { width: 60, height: 24 } },
             { frame: 'pet-shop-dog-beds', x: 187, y: 236, collider: { width: 100, height: 24 } },
             { frame: 'pet-shop-hamster-table', x: 334, y: 241, collider: { width: 50, height: 20 } },
@@ -163,21 +163,17 @@ export const interiorResourcesData: Record<ShopTypes['sprite_key'], InteriorReso
             { frame: 'arcade-shop-window', x: 149, y: 71, layer: 'wall' },
             { frame: 'arcade-shop-window', x: 360, y: 71, layer: 'wall' },
             { frame: 'arcade-shop-sign', x: 256, y: 70, layer: 'wall' },
-            { frame: 'arcade-shop-checkout-sign', x: 448, y: 86, layer: 'wall' },
             { frame: 'arcade-shop-rug', x: 165, y: 253, layer: 'floor' },
             { frame: 'arcade-shop-mat', x: 256, y: 350, layer: 'floor' },
 
-            // along the back: arcade cabinets, prize case, plush shelf and self-checkout
+            // along the back: arcade cabinets, prize case and plush shelf
             { frame: 'arcade-shop-cabinet-space', x: 48, y: 143, collider: { width: 44, height: 34 } },
             { frame: 'arcade-shop-cabinet-jump', x: 105, y: 150, collider: { width: 46, height: 40 } },
             { frame: 'arcade-shop-cabinet-race', x: 163, y: 149, collider: { width: 46, height: 40 } },
             { frame: 'arcade-shop-prize-case', x: 256, y: 154, collider: { width: 80, height: 46 } },
             { frame: 'arcade-shop-plush-shelf', x: 337, y: 136, collider: { width: 76, height: 28 } },
-            { frame: 'arcade-shop-kiosk', x: 435, y: 154, collider: { width: 82, height: 40 } },
 
-            // middle: the kiosk's front is kept clear
-            { frame: 'arcade-shop-claw', x: 55, y: 254, collider: { width: 56, height: 30 } },
-            { frame: 'arcade-shop-pinball', x: 315, y: 255, collider: { width: 60, height: 26 } },
+            // middle
             { frame: 'arcade-shop-stool', x: 374, y: 231, collider: { width: 16, height: 10 } },
             { frame: 'arcade-shop-table', x: 406, y: 231, collider: { width: 20, height: 10 } },
             { frame: 'arcade-shop-stool', x: 440, y: 231, collider: { width: 16, height: 10 } },
@@ -185,10 +181,7 @@ export const interiorResourcesData: Record<ShopTypes['sprite_key'], InteriorReso
 
             // front: either side of the entrance
             { frame: 'arcade-shop-plant-big', x: 37, y: 333, collider: { width: 20, height: 10 } },
-            { frame: 'arcade-shop-air-hockey', x: 121, y: 333, collider: { width: 112, height: 26 } },
             { frame: 'arcade-shop-gumball', x: 335, y: 333, collider: { width: 20, height: 10 } },
-            { frame: 'arcade-shop-dance-pad', x: 406, y: 333, collider: { width: 60, height: 26 } },
-            { frame: 'arcade-shop-cabinet-tall', x: 465, y: 332, collider: { width: 50, height: 30 } },
         ],
     },
     my_house: {

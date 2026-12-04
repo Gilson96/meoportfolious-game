@@ -101,8 +101,12 @@ export type InteriorItemTypes = {
 
 export type HousePanelTypes = "contact" | "about"
 
+export type ArcadeGameTypes = "snake" | "tic-tac-toe" | "memory"
+
 export type InteriorInteractionTypes = {
-  kind: "checkout" | HousePanelTypes
+  kind: "checkout" | "play" | HousePanelTypes
+  // which arcade machine a "play" interaction starts
+  game?: ArcadeGameTypes
   area: RectTypes
   prompt: { x: number; y: number; text: string }
 }

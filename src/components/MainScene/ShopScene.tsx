@@ -25,7 +25,7 @@ export default class StoreScene extends Phaser.Scene {
   pet: Pet | null = null
   prompt!: Phaser.GameObjects.Text
   active: InteriorInteractionTypes | null = null
-  state: "walking" | "panel" | "checkout" | "leaving" = "walking"
+  state: "walking" | "panel" | "checkout" | "arcade" | "leaving" = "walking"
   checkoutPopup: Window | null = null
 
   constructor() {
@@ -107,7 +107,9 @@ export default class StoreScene extends Phaser.Scene {
       )
     )
     this.input.keyboard!.on("keydown-O", this.interact, this)
+    this.input.keyboard!.on("keydown-P", this.play, this)
     this.game.events.on("close-panel", this.closePanel, this)
+    this.game.events.on("close-arcade", this.closeArcade, this)
     this.game.events.on("pet-loaded", this.addPet, this)
     this.game.events.on("close-checkout", this.returnFromCheckout, this)
 
@@ -125,6 +127,7 @@ export default class StoreScene extends Phaser.Scene {
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.fitCameraToScreen, this)
       this.game.events.off("close-panel", this.closePanel, this)
+      this.game.events.off("close-arcade", this.closeArcade, this)
       this.game.events.off("pet-loaded", this.addPet, this)
       this.game.events.off("close-checkout", this.returnFromCheckout, this)
       window.removeEventListener("focus", this.returnFromCheckout)
@@ -186,6 +189,9 @@ export default class StoreScene extends Phaser.Scene {
     if (!this.active || this.state !== "walking") return
     const { kind } = this.active
 
+    // arcade machines are started with P, not O
+    if (kind === "play") return
+
     if (kind !== "checkout") {
       this.state = "panel"
       this.setFrozen(true)
@@ -209,6 +215,20 @@ export default class StoreScene extends Phaser.Scene {
     this.state = "checkout"
     this.setFrozen(true)
     this.game.events.emit("checkout-open")
+  }
+
+  play() {
+    if (this.active?.kind !== "play" || this.state !== "walking") return
+    this.state = "arcade"
+    this.setFrozen(true)
+    this.game.events.emit("arcade-play", this.active.game)
+  }
+
+  closeArcade() {
+    if (this.state !== "arcade") return
+    this.state = "walking"
+    this.setFrozen(false)
+    this.showPrompt()
   }
 
   closePanel() {

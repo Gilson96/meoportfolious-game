@@ -43,10 +43,24 @@ export const shopInteriors: Record<ShopTypes["sprite_key"], ShopInteriorTypes> =
       spawn: { x: 256, y: 300 },
       exit: { x: 214, y: 362, width: 84, height: 22 },
       interactions: [
+        // in front of the three cabinets along the back wall, left to right
         {
-          kind: "checkout",
-          area: { x: 428, y: 100, width: 48, height: 76 },
-          prompt: { x: 432, y: 194, text: "Press O to checkout" },
+          kind: "play",
+          game: "snake",
+          area: { x: 26, y: 143, width: 44, height: 36 },
+          prompt: { x: 48, y: 196, text: "Press P to play" },
+        },
+        {
+          kind: "play",
+          game: "tic-tac-toe",
+          area: { x: 82, y: 150, width: 46, height: 36 },
+          prompt: { x: 105, y: 203, text: "Press P to play" },
+        },
+        {
+          kind: "play",
+          game: "memory",
+          area: { x: 140, y: 149, width: 46, height: 36 },
+          prompt: { x: 163, y: 202, text: "Press P to play" },
         },
       ],
       walls: [
