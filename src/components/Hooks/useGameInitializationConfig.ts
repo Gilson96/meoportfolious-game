@@ -75,7 +75,7 @@ export const usePhaserGameConfig = (
       physics: {
         default: "matter",
         matter: {
-          // debug: true,
+          debug: true,
           gravity: { x: 0, y: 0 },
         },
       },
@@ -96,6 +96,11 @@ export const usePhaserGameConfig = (
               (item) => item.sprite_key === equippedSlug
             ) ?? gameSession.inventory[0]
           game.registry.set("equippedItem", equippedItem)
+          // a pet bought earlier comes back with the player after a reload
+          game.registry.set(
+            "ownedPet",
+            gameSession.inventory.findLast((item) => item.type === "pet") ?? null
+          )
           game.registry.set("credits", gameSession.credits)
           game.registry.set("shops", shops)
         },

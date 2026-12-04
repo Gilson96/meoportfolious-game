@@ -5,6 +5,7 @@ export type ItemTypes = {
   textureURL: string
   atlasURL: string
   active: boolean
+  type?: "outfit" | "pet"
 }
 
 export type ItemActionsTypes = {
@@ -101,7 +102,7 @@ export type InteriorItemTypes = {
   collider?: { width: number; height: number }
 }
 
-export type HousePanelTypes = "contact" | "about"
+export type HousePanelTypes = "about"
 
 export type ArcadeGameTypes = "snake" | "tic-tac-toe" | "memory"
 

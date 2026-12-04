@@ -9,6 +9,7 @@ const fenceRow = (facing: 'north' | 'south', fromX: number, count: number, y: nu
         x: fromX + i * FENCE_STEP,
         y,
         collider: { width: FENCE_STEP, height: 10 },
+        colliderOffsetY: 10
     }))
 
 const fenceColumn = (facing: 'east' | 'west', x: number, fromY: number, count: number): ResourceTypes[] =>
@@ -17,6 +18,7 @@ const fenceColumn = (facing: 'east' | 'west', x: number, fromY: number, count: n
         x,
         y: fromY + i * FENCE_SIDE_STEP,
         collider: { width: 10, height: FENCE_SIDE_STEP },
+        colliderOffsetY: 10
     }))
 
 const QUINCUNX_STEP_X = 34
@@ -86,7 +88,6 @@ export const resourcesData: ResourceTypes[] = [
 
     { frame: 'bench', x: 235, y: 460, scale: 1.2, collider: { width: 35, height: 70 }, colliderOffsetY: 30 },
 
-    { frame: 'mailbox', x: 612, y: 306, collider: { width: 10, height: 6 } },
 
     { frame: 'lake', x: 840, y: 500, collider: { width: 250, height: 100 } },
    
@@ -215,7 +216,7 @@ export const interiorResourcesData: Record<ShopTypes['sprite_key'], InteriorReso
             { frame: 'my-house-armchair', x: 330, y: 262, collider: { width: 26, height: 20 } },
             { frame: 'my-house-coffee-table', x: 256, y: 264, collider: { width: 46, height: 16 } },
 
-            // front: the computer desk (about me) on the left; contact me is the mailbox outside
+            // front: the computer desk (about me) on the left
             { frame: 'my-house-sign-about', x: 122, y: 322, collider: { width: 6, height: 4 } },
             { frame: 'my-house-desk', x: 56, y: 330, collider: { width: 70, height: 26 } },
             { frame: 'my-house-plant-b', x: 474, y: 318, collider: { width: 20, height: 10 } },

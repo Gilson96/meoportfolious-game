@@ -1,48 +1,29 @@
+import type { SkillIconKeys } from "./skillIcons"
+
 export type AboutMeTypes = {
   name: string
   role: string
-  tagline: string
   about: string[]
-  stats: { value: string; label: string }[]
-  skills: { name: string; level: number }[]
-  experience: {
-    period: string
-    title: string
-    place: string
-    summary: string
-  }[]
-  projects: { name: string; kind: string; url?: string }[]
+  skills: { name: string; icon: SkillIconKeys }[]
   cvUrl: string | null
 }
 
 export const aboutMe: AboutMeTypes = {
-  name: "Alex Carter",
-  role: "Frontend Developer",
-  tagline:
-    "I build modern, responsive and user-friendly web experiences. Passionate about clean code, beautiful design and turning ideas into real products.",
+  name: "Gilson de Almeida",
+  role: "Software Engineer",
   about: [
-    "I'm a frontend developer with a passion for building beautiful and functional websites.",
-    "I enjoy solving problems, learning new technologies and creating smooth user experiences that make an impact.",
-  ],
-  stats: [
-    { value: "2+", label: "Years" },
-    { value: "20+", label: "Projects" },
-    { value: "100%", label: "Dedication" },
+    "I'm a software engineer who loves building things people actually enjoy using. What drives me is curiosity. I like understanding how things work, trying new tools, and turning a rough idea into something polished.",
   ],
   skills: [
-    { name: "React.js", level: 95 },
-    { name: "JavaScript", level: 92 },
-    { name: "Tailwind CSS", level: 90 },
-    { name: "Next.js", level: 87 },
-    { name: "TypeScript", level: 85 },
-    { name: "Git & GitHub", level: 80 },
-  ],
-  experience: [],
-  projects: [
-    { name: "TaskFlow", kind: "Productivity App UI" },
-    { name: "Nexora", kind: "Admin Dashboard" },
-    { name: "TravelEase", kind: "Travel Website" },
-    { name: "FitLife", kind: "Fitness App" },
+    { name: "React", icon: "react" },
+    { name: "TypeScript", icon: "typescript" },
+    { name: "JavaScript", icon: "javascript" },
+    { name: "Next.js", icon: "nextdotjs" },
+    { name: "Tailwind CSS", icon: "tailwindcss" },
+    { name: "Laravel", icon: "laravel" },
+    { name: "MySQL", icon: "mysql" },
+    { name: "Git", icon: "git" },
+    { name: "GitHub", icon: "github" },
   ],
   cvUrl: null,
 }

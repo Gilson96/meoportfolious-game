@@ -47,19 +47,3 @@ export const useDeleteShopSession = () => {
 
   return { isPending, error, isError, isSuccess, mutate }
 }
-
-export type ContactMessageTypes = {
-  name: string
-  email: string
-  message: string
-  website: string
-}
-
-export const usePostContact = () => {
-  const { isPending, error, isError, isSuccess, mutate, reset } = useMutation({
-    mutationFn: (message: ContactMessageTypes) =>
-      instance.post("/contact", message).then((res) => res.data),
-  })
-
-  return { isPending, error, isError, isSuccess, mutate, reset }
-}

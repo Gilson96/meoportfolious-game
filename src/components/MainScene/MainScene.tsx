@@ -24,9 +24,6 @@ export default class MainScene extends Phaser.Scene {
   pet: Pet | null = null
   player2!: Player
   shops: ShopEntry[] = []
-  mailboxPrompt: Phaser.GameObjects.Text | null = null
-  nearMailbox = false
-  panelOpen = false
   map!: Phaser.Tilemaps.Tilemap
   inputKeys!: Record<string, Phaser.Input.Keyboard.Key>
 
@@ -97,9 +94,6 @@ export default class MainScene extends Phaser.Scene {
     this.resources = resourcesData.map(
       (resource) => new Resource({ scene: this, resource })
     )
-    this.resources
-      .find((resource) => resource.frame.name === "mailbox")
-      ?.addMailbox(this)
 
     // set bounds to camera and follows the sprite
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
@@ -151,17 +145,15 @@ export default class MainScene extends Phaser.Scene {
       this.unfreezePlayer()
     })
 
-    this.input.keyboard!.on("keydown-O", this.openContact, this)
-
-    this.game.events.on("close-panel", this.closeContact, this)
     this.game.events.on("pet-purchased", this.loadPet, this)
     this.game.events.on("pet-loaded", this.addPet, this)
+
+    const ownedPet: ItemTypes | null = this.registry.get("ownedPet")
+    if (ownedPet) this.loadPet(ownedPet)
     this.events.once("shutdown", () => {
       this.game.events.off("pet-purchased", this.loadPet, this)
       this.game.events.off("pet-loaded", this.addPet, this)
-      this.game.events.off("close-panel", this.closeContact, this)
       this.input.keyboard!.off("keydown-E", enterShop)
-      this.input.keyboard!.off("keydown-O", this.openContact, this)
     })
 
     // stay frozen behind the loading screen until React says it's gone
@@ -186,33 +178,18 @@ export default class MainScene extends Phaser.Scene {
     this.pet = new Pet(this, this.player.x + 30, this.player.y, pet.sprite_key)
   }
 
-  openContact() {
-    if (!this.nearMailbox || this.panelOpen) return
-    this.panelOpen = true
-    this.freezePlayer()
-    this.game.events.emit("open-panel", "contact")
-  }
-
-  closeContact() {
-    if (!this.panelOpen) return
-    this.panelOpen = false
-    this.unfreezePlayer()
-  }
-
   freezePlayer() {
     this.input.keyboard!.resetKeys()
     this.input.keyboard!.enabled = false
     this.input.keyboard!.disableGlobalCapture()
     this.player.setVelocity(0, 0)
     this.shops.forEach((entry) => entry.prompt.setVisible(false))
-    this.mailboxPrompt?.setVisible(false)
   }
 
   unfreezePlayer() {
     this.input.keyboard!.enabled = true
     this.input.keyboard!.enableGlobalCapture()
     this.shops.forEach((entry) => entry.prompt.setVisible(entry.touched))
-    this.mailboxPrompt?.setVisible(this.nearMailbox)
   }
 
   fitCameraToScreen() {

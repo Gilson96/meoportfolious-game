@@ -1,7 +1,4 @@
 import type { ResourceTypes } from "../dataTypes";
-import type MainScene from "../MainScene/MainScene";
-
-const UI_DEPTH = 100_000
 
 type ResourceData = {
     scene: Phaser.Scene;
@@ -34,34 +31,6 @@ export default class Resource extends Phaser.Physics.Matter.Sprite {
             (customPivot ? pivotY : 0.5) - colliderOffsetY / (this.height * scale)
         )
         this.setDepth(ground ? 0 : y)
-    }
-
-    addMailbox(scene: MainScene) {
-        const { x, y } = this
-        const zone = scene.matter.add.rectangle(x, y - 6, 44, 40, { isStatic: true, isSensor: true, label: 'mailboxZone' })
-        scene.mailboxPrompt = scene.add.text(x, y + 14, 'Press O to contact me', {
-            fontSize: '12px',
-            color: '#ffffff',
-            backgroundColor: '#000000aa',
-            padding: { x: 6, y: 4 }
-        }).setOrigin(0.5).setDepth(UI_DEPTH).setVisible(false)
-
-        scene.matterCollision?.addOnCollideStart({
-            objectA: scene.player.playerCollider,
-            objectB: zone,
-            callback: () => {
-                scene.nearMailbox = true
-                scene.mailboxPrompt?.setVisible(scene.input.keyboard!.enabled)
-            }
-        })
-        scene.matterCollision?.addOnCollideEnd({
-            objectA: scene.player.playerCollider,
-            objectB: zone,
-            callback: () => {
-                scene.nearMailbox = false
-                scene.mailboxPrompt?.setVisible(false)
-            }
-        })
     }
 
     static preload(scene: Phaser.Scene) {
