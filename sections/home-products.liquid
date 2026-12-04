@@ -13,11 +13,11 @@
       {% for name in demo_names limit: section.settings.product_count %}
         {%- liquid
           assign slug = demo_slugs[forloop.index0]
-          assign image_file = 'outfit-' | append: slug | append: '.png'
+          assign image_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: slug | append: '.png'
         -%}
         <li class="product-card">
           <span class="product-card__image-wrap">
-            <img class="product-card__image" src="{{ image_file | asset_url }}" width="64" height="64" alt="{{ name | escape }}" loading="lazy">
+            <img class="product-card__image" src="{{ image_url }}" width="64" height="64" alt="{{ name | escape }}" loading="lazy">
           </span>
           <span class="product-card__title">{{ name | escape }}</span>
           <div class="product-card__footer">

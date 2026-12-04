@@ -131,6 +131,12 @@ h3 {
   color: var(--gold);
 }
 
+.site-header__logo-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
 .site-header__links {
   display: flex;
   flex-wrap: wrap;
