@@ -122,10 +122,6 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  background: var(--wood-dark);
-  border: 3px solid var(--gold);
-  border-radius: 4px;
   text-decoration: none;
   text-transform: uppercase;
   color: var(--gold);
@@ -284,6 +280,7 @@ h3 {
 }
 
 .product-card__add {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

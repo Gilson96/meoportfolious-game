@@ -16,39 +16,25 @@
       <h1 class="main-product__title">{{ product.title | escape }}</h1>
 
       <p class="main-product__price">
-        <img class="main-product__coin" src="{{ 'coin.png' | asset_url }}" alt="" width="20" height="20">
+        <img class="main-product__coin" src="https://gilson96.github.io/meoportfolious-assets/UI/coin.png" alt="" width="20" height="20">
         {{ product.selected_or_first_available_variant.price }}
       </p>
 
       <div class="main-product__description">{{ product.description }}</div>
 
-      <form class="main-product__form" action="{{ routes.cart_add_url }}" method="post">
-        {%- if product.variants.size > 1 -%}
-          <label class="main-product__label" for="product-variant">Option</label>
-          <select class="pixel-input" id="product-variant" name="id">
-            {%- for variant in product.variants -%}
-              <option
-                value="{{ variant.id }}"
-                {% if variant == product.selected_or_first_available_variant %}selected{% endif %}
-                {% unless variant.available %}disabled{% endunless %}
-              >
-                {{ variant.title | escape }}{% unless variant.available %} - Sold out{% endunless %}
-              </option>
-            {%- endfor -%}
-          </select>
-        {%- else -%}
-          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-        {%- endif -%}
-
-        <label class="main-product__label" for="product-quantity">Quantity</label>
-        <input class="pixel-input" id="product-quantity" type="number" name="quantity" value="1" min="1">
-
-        <input type="hidden" name="return_to" value="/cart">
-
-        <button class="pixel-button" type="submit"{% unless product.available %} disabled{% endunless %}>
-          {%- if product.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+      <div
+        class="main-product__form"
+        data-buy-root
+        data-backend-url="{{ settings.backend_url | escape }}"
+        data-product-id="{{ product.id }}"
+        data-product-title="{{ product.title | escape }}"
+        data-available="{{ product.available }}"
+      >
+        <button class="pixel-button" type="button" data-buy-button>
+          {%- if product.available -%}Buy{%- else -%}Sold out{%- endif -%}
         </button>
-      </form>
+        <p class="buy-message" data-buy-message role="status"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -102,8 +88,18 @@
     gap: 12px;
   }
 
-  .main-product__label {
-    text-transform: uppercase;
+  .buy-message {
+    margin: 0;
+    min-height: 1.6em;
+    line-height: 1.6;
+  }
+
+  .buy-message--error {
+    color: var(--red);
+  }
+
+  .buy-message--success {
+    color: var(--wood-dark);
   }
 
   @media screen and (max-width: 749px) {

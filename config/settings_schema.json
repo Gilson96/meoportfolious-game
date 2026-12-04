@@ -14,7 +14,7 @@
         "type": "text",
         "id": "backend_url",
         "label": "Backend URL",
-        "default": "https://manual-improper-cottage.ngrok-free.dev"
+        "default": "https://meoportfolious-backend-production-ojb8n3.laravel.cloud"
       }
     ]
   }

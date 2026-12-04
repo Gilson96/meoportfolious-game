@@ -22,10 +22,10 @@
           <span class="product-card__title">{{ name | escape }}</span>
           <div class="product-card__footer">
             <span class="product-card__price">
-              <img class="product-card__coin" src="{{ 'coin.png' | asset_url }}" width="16" height="16" alt="">
+              <img class="product-card__coin" src="https://gilson96.github.io/meoportfolious-assets/UI/coin.png" width="16" height="16" alt="">
               {{ demo_prices[forloop.index0] }}
             </span>
-            <button class="product-card__add" type="button" disabled aria-label="{{ 'general.add_to_cart' | t }}">+</button>
+            <button class="product-card__add" type="button" disabled aria-label="{{ name | escape }}">+</button>
           </div>
         </li>
       {% endfor %}

@@ -1,23 +1,13 @@
 (function () {
-  var STORAGE_KEY = 'meoportfolious_shop_session_id';
-  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  var modal = document.getElementById('cart-modal');
-
-  if (!modal) {
+  // Shopify's cart and checkout are not used. Players buy one product at a time
+  // through the game backend, which charges in-game credits.
+  if (/(^|\/)cart(\/|$)/.test(window.location.pathname)) {
+    window.location.replace('/');
     return;
   }
 
-  var backendUrl = (modal.dataset.backendUrl || '').replace(/\/$/, '');
-  var coinUrl = modal.dataset.coinUrl;
-  var itemsList = modal.querySelector('[data-cart-items]');
-  var emptyMessage = modal.querySelector('[data-cart-empty]');
-  var totalElement = modal.querySelector('[data-cart-total]');
-  var totalRow = modal.querySelector('[data-cart-total-row]');
-  var messageElement = modal.querySelector('[data-cart-message]');
-  var buyButton = modal.querySelector('[data-cart-buy]');
-  var cart = null;
-  var isBuying = false;
+  var STORAGE_KEY = 'meoportfolious_shop_session_id';
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   function readStorage() {
     try {
@@ -33,188 +23,76 @@
     } catch (error) {}
   }
 
-  var shopSessionIdFromUrl = new URLSearchParams(window.location.search).get('shop_session_id');
+  // The game opens the store with ?shop_session_id=<uuid>. In-store links do not
+  // carry it, so keep it in sessionStorage and fall back to that.
+  var fromUrl = new URLSearchParams(window.location.search).get('shop_session_id');
+  if (fromUrl && UUID.test(fromUrl)) writeStorage(fromUrl);
+  var stored = readStorage();
+  var shopSessionId = stored && UUID.test(stored) ? stored : null;
 
-  if (shopSessionIdFromUrl && UUID.test(shopSessionIdFromUrl)) {
-    writeStorage(shopSessionIdFromUrl);
+  var root = document.querySelector('[data-buy-root]');
+  if (!root) return;
+
+  var backendUrl = (root.dataset.backendUrl || '').replace(/\/$/, '');
+  var productId = root.dataset.productId;
+  var productTitle = root.dataset.productTitle || 'item';
+  var button = root.querySelector('[data-buy-button]');
+  var message = root.querySelector('[data-buy-message]');
+  var originalLabel = button.textContent;
+  var isBuying = false;
+  var isOwned = false;
+
+  function setMessage(text, kind) {
+    message.textContent = text || '';
+    message.classList.toggle('buy-message--error', kind === 'error');
+    message.classList.toggle('buy-message--success', kind === 'success');
   }
 
-  var shopSessionId = readStorage();
-
-  function createElement(tag, className, text) {
-    var element = document.createElement(tag);
-
-    if (className) {
-      element.className = className;
-    }
-
-    if (text !== undefined) {
-      element.textContent = text;
-    }
-
-    return element;
+  function updateButton() {
+    button.disabled = isBuying || isOwned || !shopSessionId || root.dataset.available !== 'true';
+    button.textContent = isBuying ? 'Buying...' : isOwned ? 'Owned' : originalLabel;
   }
 
-  function createPrice(coins) {
-    var price = createElement('span', 'cart-modal__price');
-    var coin = createElement('img', 'cart-modal__coin');
-
-    coin.src = coinUrl;
-    coin.alt = '';
-    coin.width = 16;
-    coin.height = 16;
-    price.appendChild(coin);
-    price.appendChild(createElement('span', '', String(coins)));
-
-    return price;
-  }
-
-  function setMessage(text, isError) {
-    messageElement.textContent = text || '';
-    messageElement.classList.toggle('cart-modal__message--error', Boolean(isError));
-  }
-
-  function render() {
-    var items = cart ? cart.items : [];
-
-    document.querySelectorAll('[data-cart-count]').forEach(function (element) {
-      element.textContent = cart ? cart.item_count : 0;
+  function showCredits(credits) {
+    document.querySelectorAll('[data-credits]').forEach(function (element) {
+      element.textContent = credits;
     });
+  }
 
-    itemsList.textContent = '';
-
-    items.forEach(function (item, index) {
-      var row = createElement('li', 'cart-modal__item');
-      var remove = createElement('button', 'cart-modal__remove', '×');
-
-      if (item.image) {
-        var image = createElement('img', 'cart-modal__image');
-
-        image.src = item.image;
-        image.alt = '';
-        image.width = 48;
-        image.height = 48;
-        row.appendChild(image);
-      } else {
-        row.appendChild(createElement('span', 'cart-modal__image'));
-      }
-
-      row.appendChild(createElement('span', 'cart-modal__name', item.product_title));
-      row.appendChild(createPrice(item.final_line_price));
-
-      remove.type = 'button';
-      remove.setAttribute('aria-label', 'Remove ' + item.product_title);
-      remove.addEventListener('click', function () {
-        removeItem(index + 1);
-      });
-      row.appendChild(remove);
-
-      itemsList.appendChild(row);
+  function notifyGame(credits, purchased) {
+    var payload = { type: 'item-purchased', credits: credits, purchased: purchased };
+    // The game may embed the store in an iframe (parent) or open it in a popup (opener).
+    [window.parent !== window ? window.parent : null, window.opener].forEach(function (target) {
+      if (!target) return;
+      try {
+        target.postMessage(payload, '*');
+      } catch (error) {}
     });
-
-    emptyMessage.hidden = items.length > 0;
-    totalRow.hidden = items.length === 0;
-    totalElement.textContent = cart ? cart.total_price : 0;
-    buyButton.disabled = isBuying || items.length === 0 || !shopSessionId;
   }
 
-  function refresh() {
-    return fetch('/cart.js', { headers: { Accept: 'application/json' } })
-      .then(function (response) {
-        return response.json();
-      })
-      .then(function (data) {
-        cart = data;
-        render();
-      });
-  }
-
-  function openModal() {
-    if (!modal.open) {
-      modal.showModal();
+  function errorText(status, data) {
+    if (status === 404) return 'Your game session ended. Open this shop from the game again.';
+    if (status === 422 && data && data.errors) {
+      var first = Object.keys(data.errors)[0];
+      if (first && data.errors[first] && data.errors[first][0]) return data.errors[first][0];
     }
-  }
-
-  function showCart() {
-    setMessage(shopSessionId ? '' : 'Open this shop from the game to buy.', !shopSessionId);
-
-    return refresh().then(openModal);
-  }
-
-  function addToCart(variantId) {
-    var alreadyInCart = cart && cart.items.some(function (item) {
-      return String(item.variant_id) === String(variantId);
-    });
-
-    if (alreadyInCart) {
-      showCart().then(function () {
-        setMessage('Already in your cart.');
-      });
-
-      return;
-    }
-
-    fetch('/cart/add.js', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ id: Number(variantId), quantity: 1 }),
-    })
-      .then(function (response) {
-        return response.json().then(function (data) {
-          return { ok: response.ok, data: data };
-        });
-      })
-      .then(function (result) {
-        return showCart().then(function () {
-          if (!result.ok) {
-            setMessage(result.data.description || 'Could not add this item.', true);
-          }
-        });
-      })
-      .catch(function () {
-        setMessage('Could not add this item.', true);
-        openModal();
-      });
-  }
-
-  function removeItem(line) {
-    fetch('/cart/change.js', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ line: line, quantity: 0 }),
-    })
-      .then(function (response) {
-        return response.json();
-      })
-      .then(function (data) {
-        cart = data;
-        setMessage('');
-        render();
-      });
+    return (data && data.message) || 'Could not complete the purchase.';
   }
 
   function buy() {
-    if (!cart || cart.items.length === 0 || !shopSessionId || isBuying) {
-      return;
-    }
-
+    if (isBuying || isOwned || !shopSessionId) return;
     isBuying = true;
-    render();
-    setMessage('Buying...');
+    updateButton();
+    setMessage('');
 
     fetch(backendUrl + '/api/shopify/cart/buy', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'ngrok-skip-browser-warning': 'true',
-      },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         shop_session_id: shopSessionId,
-        cart_id: cart.token,
-        items: cart.items.map(function (item) {
-          return { product_id: item.product_id, quantity: item.quantity };
-        }),
+        // Stable per purchase attempt, so a repeated request is not charged twice.
+        cart_id: shopSessionId + ':' + productId,
+        items: [{ product_id: String(productId), quantity: 1 }],
       }),
     })
       .then(function (response) {
@@ -224,62 +102,34 @@
             return {};
           })
           .then(function (data) {
-            return { ok: response.ok, data: data };
+            return { status: response.status, ok: response.ok, data: data };
           });
       })
       .then(function (result) {
-        if (!result.ok) {
-          setMessage(result.data.message || 'Could not complete the purchase.', true);
-
+        if (result.ok) {
+          showCredits(result.data.credits);
+          setMessage('You bought ' + productTitle + '! Credits left: ' + result.data.credits, 'success');
+          notifyGame(result.data.credits, result.data.purchased);
+          isOwned = true;
           return;
         }
-
-        return fetch('/cart/clear.js', { method: 'POST', headers: { Accept: 'application/json' } })
-          .then(refresh)
-          .then(function () {
-            setMessage('Purchased! Your new outfit is in the game.');
-            setTimeout(function () {
-              window.close();
-            }, 1500);
-          });
+        if (result.status === 422 && result.data.message === 'You already own these items.') {
+          isOwned = true;
+          setMessage('You already own this', 'error');
+          return;
+        }
+        setMessage(errorText(result.status, result.data), 'error');
       })
       .catch(function () {
-        setMessage('Could not reach the game. Try again.', true);
+        setMessage('Could not reach the game. Try again.', 'error');
       })
       .then(function () {
         isBuying = false;
-        render();
+        updateButton();
       });
   }
 
-  document.addEventListener('submit', function (event) {
-    var form = event.target.closest('form[data-cart-add]');
-
-    if (!form) {
-      return;
-    }
-
-    event.preventDefault();
-    addToCart(new FormData(form).get('id'));
-  });
-
-  document.addEventListener('click', function (event) {
-    if (event.target.closest('[data-open-cart]')) {
-      showCart();
-    }
-  });
-
-  modal.querySelector('[data-close-cart]').addEventListener('click', function () {
-    modal.close();
-  });
-
-  modal.addEventListener('click', function (event) {
-    if (event.target === modal) {
-      modal.close();
-    }
-  });
-
-  buyButton.addEventListener('click', buy);
-
-  refresh();
+  button.addEventListener('click', buy);
+  if (!shopSessionId) setMessage('Open this shop from the game to buy items.', 'error');
+  updateButton();
 })();

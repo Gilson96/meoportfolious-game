@@ -1,5 +1,5 @@
 {% doc %}
-  Renders a product as a parchment card with image, title, coin price and an add to cart button.
+  Renders a product as a parchment card with image, title, coin price and a link to the product page.
 
   @param {product} product - The product to render
 
@@ -20,18 +20,9 @@
   <a class="product-card__title" href="{{ product.url }}">{{ product.title | escape }}</a>
   <div class="product-card__footer">
     <span class="product-card__price">
-      <img class="product-card__coin" src="{{ 'coin.png' | asset_url }}" width="16" height="16" alt="">
+      <img class="product-card__coin" src="https://gilson96.github.io/meoportfolious-assets/UI/coin.png" width="16" height="16" alt="">
       {{ product.price }}
     </span>
-    <form action="{{ routes.cart_add_url }}" method="post" data-cart-add>
-      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
-      <input type="hidden" name="return_to" value="back">
-      <button
-        class="product-card__add"
-        type="submit"
-        aria-label="{{ 'general.add_to_cart' | t }}"
-        {% unless product.available %}disabled{% endunless %}
-      >+</button>
-    </form>
+    <a class="product-card__add" href="{{ product.url }}" aria-label="View {{ product.title | escape }}">+</a>
   </div>
 </li>
