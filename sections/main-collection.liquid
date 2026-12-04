@@ -1,0 +1,50 @@
+<section class="main-collection page-width">
+  <h1 class="main-collection__title">{{ collection.title | escape }}</h1>
+
+  {%- paginate collection.products by 12 -%}
+    {%- if collection.products.size > 0 -%}
+      <ul class="product-grid">
+        {%- for product in collection.products -%}
+          <li>{% render 'product-card', product: product %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <div class="pixel-panel">
+        <p>No products found in this collection.</p>
+      </div>
+    {%- endif -%}
+
+    {%- if paginate.pages > 1 -%}
+      <nav class="main-collection__pagination" aria-label="Pagination">
+        {%- if paginate.previous -%}
+          <a class="pixel-button" href="{{ paginate.previous.url }}">Prev</a>
+        {%- endif -%}
+        <span>{{ paginate.current_page }} / {{ paginate.pages }}</span>
+        {%- if paginate.next -%}
+          <a class="pixel-button" href="{{ paginate.next.url }}">Next</a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
+
+{% stylesheet %}
+  .main-collection {
+    padding-block: 32px;
+  }
+
+  .main-collection__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gutter);
+    margin-top: 32px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": []
+}
+{% endschema %}

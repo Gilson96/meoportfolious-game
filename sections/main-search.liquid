@@ -1,0 +1,82 @@
+<section class="main-search page-width">
+  <h1>Search</h1>
+
+  <form class="main-search__form" action="{{ routes.search_url }}" method="get" role="search">
+    <input type="hidden" name="type" value="product">
+    <label class="main-search__label" for="search-q">Search the shop</label>
+    <input class="pixel-input" id="search-q" type="search" name="q" value="{{ search.terms | escape }}">
+    <button class="pixel-button" type="submit">Search</button>
+  </form>
+
+  {%- paginate search.results by 12 -%}
+    {%- if search.performed -%}
+      {%- if search.results_count > 0 -%}
+        <ul class="product-grid">
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'product' -%}
+              <li>{% render 'product-card', product: item %}</li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      {%- else -%}
+        <div class="pixel-panel">
+          <p>No results found for "{{ search.terms | escape }}".</p>
+        </div>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="main-search__pagination" aria-label="Pagination">
+          {%- if paginate.previous -%}
+            <a class="pixel-button" href="{{ paginate.previous.url }}">Prev</a>
+          {%- endif -%}
+          <span>{{ paginate.current_page }} / {{ paginate.pages }}</span>
+          {%- if paginate.next -%}
+            <a class="pixel-button" href="{{ paginate.next.url }}">Next</a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
+
+{% stylesheet %}
+  .main-search {
+    padding-block: 32px;
+  }
+
+  .main-search__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .main-search__form .pixel-input {
+    flex: 1 1 200px;
+    width: auto;
+  }
+
+  .main-search__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .main-search__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gutter);
+    margin-top: 32px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Search",
+  "settings": []
+}
+{% endschema %}

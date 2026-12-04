@@ -1,0 +1,24 @@
+<dialog
+  class="cart-modal"
+  id="cart-modal"
+  data-backend-url="{{ settings.backend_url | escape }}"
+  data-coin-url="{{ 'coin.png' | asset_url }}"
+>
+  <div class="cart-modal__panel">
+    <div class="cart-modal__header">
+      <h2 class="cart-modal__title">{{ 'general.cart' | t }}</h2>
+      <button class="cart-modal__close" type="button" data-close-cart aria-label="Close">&times;</button>
+    </div>
+    <p class="cart-modal__empty" data-cart-empty>Your cart is empty.</p>
+    <ul class="cart-modal__items" data-cart-items></ul>
+    <div class="cart-modal__total" data-cart-total-row hidden>
+      <span>Total</span>
+      <span class="cart-modal__price">
+        <img class="cart-modal__coin" src="{{ 'coin.png' | asset_url }}" width="16" height="16" alt="">
+        <span data-cart-total>0</span>
+      </span>
+    </div>
+    <p class="cart-modal__message" data-cart-message role="status"></p>
+    <button class="pixel-button" type="button" data-cart-buy disabled>Buy</button>
+  </div>
+</dialog>

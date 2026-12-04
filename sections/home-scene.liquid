@@ -1,0 +1,36 @@
+<div class="page-width">
+  <div class="scene">
+    <div class="scene__room">
+      <div class="sprite" style="--x:359.5;--y:34;--w:33;--h:38;--sx:160;--sy:253"></div>
+      <div class="sprite" style="--x:401.5;--y:34;--w:33;--h:38;--sx:160;--sy:253"></div>
+      <div class="sprite" style="--x:451.5;--y:24;--w:53;--h:37;--sx:195;--sy:253"></div>
+      <div class="sprite" style="--x:360;--y:73;--w:72;--h:83;--sx:0;--sy:95"></div>
+      <div class="sprite" style="--x:422;--y:102;--w:91;--h:48;--sx:0;--sy:253"></div>
+      <div class="sprite" style="--x:48.5;--y:64;--w:87;--h:84;--sx:74;--sy:0"></div>
+      <div class="sprite" style="--x:222.5;--y:64;--w:85;--h:84;--sx:163;--sy:0"></div>
+      <div class="sprite" style="--x:136;--y:99;--w:32;--h:41;--sx:93;--sy:253"></div>
+      <div class="sprite" style="--x:320.5;--y:101;--w:31;--h:39;--sx:127;--sy:253"></div>
+      <div class="sprite" style="--x:180;--y:71;--w:34;--h:71;--sx:34;--sy:180"></div>
+      <h1 class="scene__heading">{{ section.settings.heading | escape }}</h1>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Banner scene",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Cozy new arrivals!"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Banner scene"
+    }
+  ]
+}
+{% endschema %}

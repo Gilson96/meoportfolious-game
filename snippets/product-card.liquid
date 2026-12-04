@@ -1,0 +1,37 @@
+{% doc %}
+  Renders a product as a parchment card with image, title, coin price and an add to cart button.
+
+  @param {product} product - The product to render
+
+  @example
+  {% render 'product-card', product: product %}
+{% enddoc %}
+
+{%- liquid
+  assign card_alt = product.featured_image.alt | default: product.title
+-%}
+
+<li class="product-card">
+  <a class="product-card__image-wrap" href="{{ product.url }}">
+    {% if product.featured_image %}
+      {{ product.featured_image | image_url: width: 300 | image_tag: class: 'product-card__image', loading: 'lazy', alt: card_alt }}
+    {% endif %}
+  </a>
+  <a class="product-card__title" href="{{ product.url }}">{{ product.title | escape }}</a>
+  <div class="product-card__footer">
+    <span class="product-card__price">
+      <img class="product-card__coin" src="{{ 'coin.png' | asset_url }}" width="16" height="16" alt="">
+      {{ product.price }}
+    </span>
+    <form action="{{ routes.cart_add_url }}" method="post" data-cart-add>
+      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      <input type="hidden" name="return_to" value="back">
+      <button
+        class="product-card__add"
+        type="submit"
+        aria-label="{{ 'general.add_to_cart' | t }}"
+        {% unless product.available %}disabled{% endunless %}
+      >+</button>
+    </form>
+  </div>
+</li>

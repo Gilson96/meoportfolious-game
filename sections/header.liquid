@@ -1,0 +1,16 @@
+<header class="site-header">
+  <div class="page-width site-header__inner">
+    <a class="site-header__logo" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+    <button class="site-header__cart" type="button" data-open-cart>
+      <span>{{ 'general.cart' | t }}</span>
+      <span class="site-header__cart-count" data-cart-count>{{ cart.item_count }}</span>
+    </button>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": []
+}
+{% endschema %}

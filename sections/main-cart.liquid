@@ -1,0 +1,182 @@
+<section class="main-cart page-width">
+  <h1>Your cart</h1>
+
+  {%- if cart.item_count > 0 -%}
+    <form class="main-cart__form" action="{{ routes.cart_url }}" method="post">
+      <ul class="main-cart__items">
+        {%- for item in cart.items -%}
+          <li class="main-cart__item pixel-panel">
+            <div class="main-cart__image-wrap">
+              {%- if item.image -%}
+                <img
+                  class="main-cart__image"
+                  src="{{ item.image | image_url: width: 120 }}"
+                  alt="{{ item.image.alt | default: item.product.title | escape }}"
+                  width="120"
+                  height="{{ 120 | divided_by: item.image.aspect_ratio | round }}"
+                  loading="lazy"
+                >
+              {%- endif -%}
+            </div>
+
+            <div class="main-cart__details">
+              <a class="main-cart__name" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+              {%- unless item.product.has_only_default_variant -%}
+                <p class="main-cart__variant">{{ item.variant.title | escape }}</p>
+              {%- endunless -%}
+              <p class="main-cart__price">
+                <img class="main-cart__coin" src="{{ 'coin.png' | asset_url }}" alt="" width="16" height="16">
+                {{ item.final_price }}
+              </p>
+            </div>
+
+            <div class="main-cart__quantity">
+              <label class="main-cart__label" for="quantity-{{ item.index }}">Qty</label>
+              <input
+                class="pixel-input"
+                id="quantity-{{ item.index }}"
+                type="number"
+                name="updates[]"
+                value="{{ item.quantity }}"
+                min="0"
+              >
+              <a href="{{ item.url_to_remove }}">Remove</a>
+            </div>
+
+            <p class="main-cart__line-total">
+              <img class="main-cart__coin" src="{{ 'coin.png' | asset_url }}" alt="" width="16" height="16">
+              {{ item.final_line_price }}
+            </p>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <div class="main-cart__footer pixel-panel">
+        <p class="main-cart__subtotal">
+          Subtotal
+          <img class="main-cart__coin" src="{{ 'coin.png' | asset_url }}" alt="" width="16" height="16">
+          {{ cart.total_price }}
+        </p>
+        <div class="main-cart__actions">
+          <button class="pixel-button" type="submit" name="update">Update</button>
+          <button class="pixel-button" type="submit" name="checkout">Checkout</button>
+        </div>
+      </div>
+    </form>
+  {%- else -%}
+    <div class="main-cart__empty pixel-panel">
+      <p>Your cart is empty.</p>
+      <a class="pixel-button" href="{{ routes.all_products_collection_url }}">Continue shopping</a>
+    </div>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .main-cart {
+    padding-block: 32px;
+  }
+
+  .main-cart__items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .main-cart__item {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 120px auto;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .main-cart__image-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    background: var(--parchment-dark);
+    border-radius: 8px;
+  }
+
+  .main-cart__image {
+    width: 80%;
+    object-fit: contain;
+  }
+
+  .main-cart__name {
+    text-transform: uppercase;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    color: var(--wood-dark);
+  }
+
+  .main-cart__variant {
+    margin: 4px 0 0;
+    font-size: 0.6rem;
+  }
+
+  .main-cart__price,
+  .main-cart__line-total,
+  .main-cart__subtotal {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 0;
+  }
+
+  .main-cart__quantity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .main-cart__quantity a {
+    color: var(--red);
+  }
+
+  .main-cart__label {
+    text-transform: uppercase;
+  }
+
+  .main-cart__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gutter);
+  }
+
+  .main-cart__subtotal {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .main-cart__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .main-cart__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gutter);
+  }
+
+  @media screen and (max-width: 749px) {
+    .main-cart__item {
+      grid-template-columns: 72px minmax(0, 1fr);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

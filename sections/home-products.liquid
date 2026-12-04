@@ -1,0 +1,67 @@
+{%- liquid
+  assign collection = section.settings.collection | default: collections.all
+  assign demo_names = 'Casual Hoodie,Summer Dress,Winter Coat,Sporty Tracksuit,Formal Suit,Denim Set,Rain Gear,Festival Set' | split: ','
+  assign demo_slugs = 'casual_hoodie_set,summer_dress_set,winter_coat_set,sporty_tracksuit_set,formal_suit_set,denim_set,rain_gear_set,festival_set' | split: ','
+  assign demo_prices = '120,150,130,160,120,150,190,190' | split: ','
+-%}
+
+<div class="page-width home-products">
+  <ul class="product-grid">
+    {% for product in collection.products limit: section.settings.product_count %}
+      {% render 'product-card', product: product %}
+    {% else %}
+      {% for name in demo_names limit: section.settings.product_count %}
+        {%- liquid
+          assign slug = demo_slugs[forloop.index0]
+          assign image_file = 'outfit-' | append: slug | append: '.png'
+        -%}
+        <li class="product-card">
+          <span class="product-card__image-wrap">
+            <img class="product-card__image" src="{{ image_file | asset_url }}" width="64" height="64" alt="{{ name | escape }}" loading="lazy">
+          </span>
+          <span class="product-card__title">{{ name | escape }}</span>
+          <div class="product-card__footer">
+            <span class="product-card__price">
+              <img class="product-card__coin" src="{{ 'coin.png' | asset_url }}" width="16" height="16" alt="">
+              {{ demo_prices[forloop.index0] }}
+            </span>
+            <button class="product-card__add" type="button" disabled aria-label="{{ 'general.add_to_cart' | t }}">+</button>
+          </div>
+        </li>
+      {% endfor %}
+    {% endfor %}
+  </ul>
+</div>
+
+{% stylesheet %}
+  .home-products {
+    padding-block: 24px 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product grid",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "product_count",
+      "label": "Number of products",
+      "min": 4,
+      "max": 16,
+      "step": 4,
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product grid"
+    }
+  ]
+}
+{% endschema %}

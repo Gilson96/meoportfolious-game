@@ -1,0 +1,121 @@
+<section class="main-product page-width">
+  <div class="main-product__layout">
+    <div class="main-product__media pixel-panel">
+      {%- if product.featured_image -%}
+        <img
+          class="main-product__image"
+          src="{{ product.featured_image | image_url: width: 600 }}"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+          width="600"
+          height="{{ 600 | divided_by: product.featured_image.aspect_ratio | round }}"
+        >
+      {%- endif -%}
+    </div>
+
+    <div class="main-product__info pixel-panel">
+      <h1 class="main-product__title">{{ product.title | escape }}</h1>
+
+      <p class="main-product__price">
+        <img class="main-product__coin" src="{{ 'coin.png' | asset_url }}" alt="" width="20" height="20">
+        {{ product.selected_or_first_available_variant.price }}
+      </p>
+
+      <div class="main-product__description">{{ product.description }}</div>
+
+      <form class="main-product__form" action="{{ routes.cart_add_url }}" method="post">
+        {%- if product.variants.size > 1 -%}
+          <label class="main-product__label" for="product-variant">Option</label>
+          <select class="pixel-input" id="product-variant" name="id">
+            {%- for variant in product.variants -%}
+              <option
+                value="{{ variant.id }}"
+                {% if variant == product.selected_or_first_available_variant %}selected{% endif %}
+                {% unless variant.available %}disabled{% endunless %}
+              >
+                {{ variant.title | escape }}{% unless variant.available %} - Sold out{% endunless %}
+              </option>
+            {%- endfor -%}
+          </select>
+        {%- else -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        {%- endif -%}
+
+        <label class="main-product__label" for="product-quantity">Quantity</label>
+        <input class="pixel-input" id="product-quantity" type="number" name="quantity" value="1" min="1">
+
+        <input type="hidden" name="return_to" value="/cart">
+
+        <button class="pixel-button" type="submit"{% unless product.available %} disabled{% endunless %}>
+          {%- if product.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .main-product {
+    padding-block: 32px;
+  }
+
+  .main-product__layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .main-product__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--parchment-dark);
+  }
+
+  .main-product__image {
+    width: 100%;
+    max-width: 600px;
+    object-fit: contain;
+  }
+
+  .main-product__title {
+    color: var(--wood-dark);
+  }
+
+  .main-product__price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 var(--gutter);
+    font-size: 1rem;
+  }
+
+  .main-product__description {
+    margin-bottom: 24px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .main-product__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .main-product__label {
+    text-transform: uppercase;
+  }
+
+  @media screen and (max-width: 749px) {
+    .main-product__layout {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": []
+}
+{% endschema %}

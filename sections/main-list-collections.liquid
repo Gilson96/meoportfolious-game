@@ -1,0 +1,77 @@
+<section class="main-list-collections page-width">
+  <h1>Collections</h1>
+
+  <ul class="main-list-collections__grid">
+    {%- for collection in collections -%}
+      <li>
+        <a class="main-list-collections__card" href="{{ collection.url }}">
+          {%- if collection.image -%}
+            <img
+              class="main-list-collections__image"
+              src="{{ collection.image | image_url: width: 300 }}"
+              alt="{{ collection.image.alt | default: collection.title | escape }}"
+              width="300"
+              height="{{ 300 | divided_by: collection.image.aspect_ratio | round }}"
+              loading="lazy"
+            >
+          {%- endif -%}
+          <span class="main-list-collections__name">{{ collection.title | escape }}</span>
+        </a>
+      </li>
+    {%- endfor -%}
+  </ul>
+</section>
+
+{% stylesheet %}
+  .main-list-collections {
+    padding-block: 32px;
+  }
+
+  .main-list-collections__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .main-list-collections__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    padding: 12px;
+    background: var(--parchment);
+    border: 4px solid var(--wood-mid);
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--wood-dark);
+  }
+
+  .main-list-collections__image {
+    width: 100%;
+    background: var(--parchment-dark);
+    border-radius: 8px;
+  }
+
+  .main-list-collections__name {
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  @media screen and (max-width: 749px) {
+    .main-list-collections__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": []
+}
+{% endschema %}

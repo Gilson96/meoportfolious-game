@@ -1,0 +1,24 @@
+<section class="main-page page-width">
+  <div class="pixel-panel">
+    <h1>{{ page.title | escape }}</h1>
+    <div class="main-page__content">{{ page.content }}</div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .main-page {
+    padding-block: 32px;
+  }
+
+  .main-page__content {
+    line-height: 2;
+    overflow-wrap: anywhere;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": []
+}
+{% endschema %}
