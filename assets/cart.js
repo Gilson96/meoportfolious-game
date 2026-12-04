@@ -41,6 +41,15 @@
   var originalLabel = button.textContent;
   var isBuying = false;
   var isOwned = false;
+  // A new id per purchase: the backend treats a repeated cart_id as the same order, so a retry
+  // of a failed request keeps its id, but buying the same outfit again later needs a fresh one.
+  var attemptId = newAttemptId();
+
+  function newAttemptId() {
+    return window.crypto && window.crypto.randomUUID
+      ? window.crypto.randomUUID()
+      : String(Date.now()) + Math.random().toString(16).slice(2);
+  }
 
   function setMessage(text, kind) {
     message.textContent = text || '';
@@ -50,7 +59,7 @@
 
   function updateButton() {
     button.disabled = isBuying || isOwned || !shopSessionId || root.dataset.available !== 'true';
-    button.textContent = isBuying ? 'Buying...' : isOwned ? 'Owned' : originalLabel;
+    button.textContent = isBuying ? 'Buying...' : isOwned ? 'Equipped' : originalLabel;
   }
 
   function showCredits(credits) {
@@ -90,8 +99,8 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         shop_session_id: shopSessionId,
-        // Stable per purchase attempt, so a repeated request is not charged twice.
-        cart_id: shopSessionId + ':' + productId,
+        // Stable while retrying one attempt, so a repeated request is not charged twice.
+        cart_id: shopSessionId + ':' + productId + ':' + attemptId,
         items: [{ product_id: String(productId), quantity: 1 }],
       }),
     })
@@ -111,9 +120,16 @@
           setMessage('You bought ' + productTitle + '! Credits left: ' + result.data.credits, 'success');
           notifyGame(result.data.credits, result.data.purchased);
           isOwned = true;
+          attemptId = newAttemptId();
+          return;
+        }
+        if (result.status === 422 && result.data.message === 'You are already wearing this.') {
+          isOwned = true;
+          setMessage('You are already wearing this', 'error');
           return;
         }
         if (result.status === 422 && result.data.message === 'You already own these items.') {
+          // Only reached for pets, which can be bought once.
           isOwned = true;
           setMessage('You already own this', 'error');
           return;

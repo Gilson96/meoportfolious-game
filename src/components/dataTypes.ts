@@ -33,6 +33,7 @@ export type GameActionsTypes = {
 export type GameSessionInventoryTypes = {
   inventory: ItemTypes[]
   credits: number
+  purchased?: string[]
 }
 
 export type SessionIdTypes = {

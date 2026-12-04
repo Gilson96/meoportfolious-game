@@ -36,7 +36,11 @@ export const GameSessionEvents = ({ onUpdate, onPet }: { onUpdate: () => void, o
     }, [updateCredits])
 
     useEchoPublic<GameSessionInventoryTypes>(`game-session.${gameSessionId}`, "GameSessionInventoryUpdated", (res) => {
-            const item = res.inventory[res.inventory.length - 1]
+            // `purchased` lists the sprite keys bought in this update (an owned outfit can be bought
+            // again, so it may not be the newest inventory entry). Fall back to the last entry.
+            const boughtKey = res.purchased?.[res.purchased.length - 1]
+            const item = res.inventory.find((entry) => entry.sprite_key === boughtKey)
+                ?? res.inventory[res.inventory.length - 1]
             const shop = shops?.find((shop) => shop.id === item.shop_id)
             updateCredits(res.credits)
             if (shop?.sprite_key === 'pet_shop') {
