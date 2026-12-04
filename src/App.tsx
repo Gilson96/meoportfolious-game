@@ -3,8 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { usePhaserGameConfig, useSaveGameSession, useShopSession } from './components/Hooks/useGameInitializationConfig'
 import { Loading, PixelSpinner } from './components/Loading/Loading'
 import { useSessionId } from './components/Hooks/store'
-import { ContactPanel } from './components/House/ContactPanel'
-import { AboutPanel } from './components/House/AboutPanel'
 import { CreditsHud } from './components/House/CreditsHud'
 import { GameSessionEvents } from './components/Hooks/useEcho'
 import { ArcadeOverlay } from './components/House/ArcadeOverlay'
@@ -12,7 +10,7 @@ import { ArcadeOverlay } from './components/House/ArcadeOverlay'
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
-  const { shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
+  const { shopId, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)

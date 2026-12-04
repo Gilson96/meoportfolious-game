@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
 import './components/Hooks/useEchoinstance'
 
-axios.defaults.baseURL = "/api";
+axios.defaults.baseURL = import.meta.env.VITE_API_URL ?? "/api";
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_REVERB_PORT?: string;
   readonly VITE_REVERB_SCHEME?: string;
   readonly VITE_ASSETS_URL: string;
+  readonly VITE_API_URL?: string;
 }
 
 interface ImportMeta {

@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The game calls /api; Vite proxies it in dev, and Netlify forwards it to the backend here, so the
+# browser only ever talks to this site and no CORS setup is needed.
+[[redirects]]
+  from = "/api/*"
+  to = "https://meoportfolious-backend-production-ojb8n3.laravel.cloud/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
