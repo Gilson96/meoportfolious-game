@@ -1,0 +1,21 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Cozy Threads",
+    "theme_version": "1.0.0",
+    "theme_author": "Cozy Threads",
+    "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Game backend",
+    "settings": [
+      {
+        "type": "text",
+        "id": "backend_url",
+        "label": "Backend URL",
+        "default": "https://manual-improper-cottage.ngrok-free.dev"
+      }
+    ]
+  }
+]
