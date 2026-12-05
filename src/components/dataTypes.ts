@@ -72,7 +72,7 @@ export type HousePanelTypes = "about"
 
 // ---- panel text served by the backend (GET /about-me, GET /shop-info)
 
-// icon is a key of skillIcons; an unknown one just shows no icon
+// icon names a logo in meoportfolious-assets/UI/skills; an unknown one shows no icon
 export type SkillTypes = { name: string; icon: string }
 
 export type AboutMeTypes = {
