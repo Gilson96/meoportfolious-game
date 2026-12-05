@@ -39,10 +39,12 @@ export default class Pet extends Player {
         return off > Math.PI / 8 + FACING_MARGIN ? super.pickFacing(angle) : this.facing
     }
 
-    follow(target: Phaser.GameObjects.Components.Transform) {
+    follow(target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.Components.Depth) {
         const distance = Phaser.Math.Distance.Between(this.x, this.y, target.x, target.y)
         this.moving = this.moving ? distance > STOP_DISTANCE : distance > START_DISTANCE
         const direction = new Phaser.Math.Vector2(target.x - this.x, target.y - this.y)
         this.move(this.moving ? direction.normalize() : direction.reset())
+        // always drawn just behind the player, whichever of them is further down the screen
+        this.setDepth(target.depth - 1)
     }
 }
