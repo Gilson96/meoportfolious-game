@@ -21,6 +21,10 @@ const WING_COLLIDERS: Record<ShopTypes["sprite_key"], { width: number; top: numb
   my_house: { width: 0.35, top: 0.20, offsetY: -30 },
 }
 
+// Shops whose art has the small baked-in info board removed (it is replaced by the bigger board
+// drawn in MainScene). Same size as the originals, so the atlas json still fits.
+const PATCHED_TEXTURES = ["pet_shop", "arcade_shop"]
+
 export default class Shop extends Phaser.Physics.Matter.Sprite {
   // where the shop sprite is centred, which is not where the body is for door colliders
   anchor: { x: number; y: number }
@@ -74,7 +78,13 @@ export default class Shop extends Phaser.Physics.Matter.Sprite {
   static preload(scene: Phaser.Scene) {
     const shops: ShopTypes[] = scene.registry.get("shops")
     shops.forEach((shop) =>
-      scene.load.atlas(shop.sprite_key, shop.textureURL, shop.atlasURL)
+      scene.load.atlas(
+        shop.sprite_key,
+        PATCHED_TEXTURES.includes(shop.sprite_key)
+          ? `${import.meta.env.BASE_URL}shops/${shop.sprite_key}.png`
+          : shop.textureURL,
+        shop.atlasURL
+      )
     )
   }
 }
