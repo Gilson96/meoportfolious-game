@@ -262,7 +262,7 @@ h3 {
 
 .product-card__image,
 .main-product__image {
-  image-rendering: pixelated;
+  image-rendering: auto;
   width: 80%;
   height: 80%;
   object-fit: contain;
