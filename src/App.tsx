@@ -12,7 +12,7 @@ import { ArcadeOverlay } from './components/House/ArcadeOverlay'
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
-  const { guidepost, closeGuidepost, shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
+  const { guidepost, closeGuidepost, enterShopFromPanel, shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)
@@ -47,7 +47,7 @@ export function App() {
         />
       )}
       {panel === 'about' && <AboutPanel onClose={closePanel} />}
-      {guidepost && <ShopInfoPanel shopKey={guidepost} onClose={closeGuidepost} />}
+      {guidepost && <ShopInfoPanel shopKey={guidepost} onClose={closeGuidepost} onEnter={() => enterShopFromPanel(guidepost)} />}
     </div>
   )
 }
