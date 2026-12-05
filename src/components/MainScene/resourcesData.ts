@@ -94,6 +94,8 @@ export const resourcesData: ResourceTypes[] = [
     { frame: 'rocks', x: 700, y: 410, radius: 6, scale: 0.7 },
     { frame: 'rocks', x: 700, y: 430, radius: 6, scale: 0.7 },
     { frame: 'rocks', x: 700, y: 450, radius: 6, scale: 0.7 },
+    // plugs the gap under the fence column, which would let the player reach the lake
+    { frame: 'rocks', x: 684, y: 624, radius: 10, scale: 0.9 },
     { frame: 'rocks', x: 885, y: 380, radius: 6, scale: 0.7 },
     { frame: 'rocks', x: 910, y: 380, radius: 6, scale: 0.7 },
 ]
@@ -206,18 +208,16 @@ export const interiorResourcesData: Record<ShopTypes['sprite_key'], InteriorReso
             // along the back: dining table, fireplace, bedroom corner
             { frame: 'my-house-dining', x: 84, y: 206, collider: { width: 85, height: 40 } },
             { frame: 'my-house-fireplace', x: 254, y: 138, collider: { width: 66, height: 18 } },
-            { frame: 'my-house-bookshelf', x: 478, y: 132, collider: { width: 34, height: 14 } },
-            { frame: 'my-house-nightstand', x: 450, y: 138, collider: { width: 22, height: 14 } },
-            { frame: 'my-house-bed', x: 404, y: 172, collider: { width: 62, height: 48 } },
+            { frame: 'my-house-nightstand', x: 450, y: 152, collider: { width: 22, height: 14 } },
+            { frame: 'my-house-bed', x: 404, y: 186, collider: { width: 62, height: 48 } },
             { frame: 'my-house-plant', x: 486, y: 214, collider: { width: 20, height: 10 } },
 
             // middle: living room
             { frame: 'my-house-sofa', x: 254, y: 218, collider: { width: 74, height: 18 } },
-            { frame: 'my-house-armchair', x: 330, y: 262, collider: { width: 26, height: 20 } },
-            { frame: 'my-house-coffee-table', x: 256, y: 264, collider: { width: 46, height: 16 } },
+            { frame: 'my-house-armchair-west', x: 330, y: 262, collider: { width: 26, height: 20 } },
+            { frame: 'my-house-coffee-table-straight', x: 256, y: 264, collider: { width: 46, height: 16 } },
 
             // front: the computer desk (about me) on the left
-            { frame: 'my-house-sign-about', x: 122, y: 322, collider: { width: 6, height: 4 } },
             { frame: 'my-house-desk', x: 56, y: 330, collider: { width: 70, height: 26 } },
             { frame: 'my-house-plant-b', x: 474, y: 318, collider: { width: 20, height: 10 } },
             { frame: 'my-house-plant', x: 190, y: 330, collider: { width: 20, height: 10 } },
