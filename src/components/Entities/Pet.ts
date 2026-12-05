@@ -1,46 +1,53 @@
-import { createWalkAnimations, directionFromAngle } from './Player'
+import Player, { WALK_DIRECTIONS } from './Player'
 
-export default class Pet extends Phaser.GameObjects.Sprite {
-    textureKey: string;
-    facing = 'south';
+const PET_SCALE = 0.7
+// before scaling: the body ends up PET_COLLIDER_RADIUS * PET_SCALE (~20px) wide, so the player keeps clear of the pet
+const PET_COLLIDER_RADIUS = 28
+
+// the pet starts walking once the player is this far away, and stops when it is this close
+const START_DISTANCE = 44
+const STOP_DISTANCE = 40
+// the facing only changes once the heading is this far (radians) past the edge of its sector,
+// so a pet trailing the player along a sector boundary doesn't flip direction every frame
+const FACING_MARGIN = 0.25
+
+// A pet is a Player that nobody steers: same body, collider, walk cycle and movement code, with
+// follow() standing in for the keyboard.
+export default class Pet extends Player {
+    private moving = false
 
     constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
-        super(scene, x, y, texture)
-        this.textureKey = texture
-        this.setFrame(this.idleFrame())
-        scene.add.existing(this)
-        createWalkAnimations(scene, texture)
+        super({ scene, x, y, texture, frame: 'south_frame_000', colliderRadius: PET_COLLIDER_RADIUS })
+        // a little slower than the player so it trails behind
+        this.speed = 2.3
+        // pets read bigger than the player, so shrink the sprite (and its collider with it)
+        this.setScale(PET_SCALE)
+        // after setScale: scaling a body recomputes its mass
+        // very heavy: the player can't push or slide the pet, but it still moves by velocity (like
+        // the player, so it keeps pace at any frame rate) and is stopped by walls and furniture
+        this.setMass(100_000)
     }
 
-    // Pets with walk-cycle art name their frames `<direction>_frame_000`. Pets that only ship one
-    // still per direction (like the golden retriever) name them `<direction>`.
-    idleFrame() {
-        const frames = this.texture
-        return frames.has(`${this.facing}_frame_000`) ? `${this.facing}_frame_000` : this.facing
+    // a hidden pet (left at home while the player is outside) must not block anything
+    setVisible(value: boolean) {
+        super.setVisible(value)
+        if (this.body) {
+            this.setSensor(!value)
+            if (!value) this.setVelocity(0, 0)
+        }
+        return this
+    }
+
+    protected pickFacing(angle: number) {
+        const center = WALK_DIRECTIONS.indexOf(this.facing) * (Math.PI / 4)
+        const off = Math.abs(Phaser.Math.Angle.Wrap(angle - center))
+        return off > Math.PI / 8 + FACING_MARGIN ? super.pickFacing(angle) : this.facing
     }
 
     follow(target: Phaser.GameObjects.Components.Transform) {
         const distance = Phaser.Math.Distance.Between(this.x, this.y, target.x, target.y)
-        if (distance > 40) {
-            const angle = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y)
-            this.x += Math.cos(angle) * 2.3
-            this.y += Math.sin(angle) * 2.3
-            this.facing = directionFromAngle(angle)
-            const walkKey = `${this.textureKey}_${this.facing}_walk`
-            const walkAnimation = this.scene.anims.get(walkKey)
-            if (walkAnimation && walkAnimation.frames.length > 1) {
-                this.anims.play(walkKey, true)
-            } else {
-                // No walk cycle (at most one frame per direction): face the direction of travel and bob up and down instead.
-                this.anims.stop()
-                this.setFrame(this.idleFrame())
-                this.setOrigin(0.5, 0.5 + Math.sin(this.scene.time.now / 60) * 0.06)
-            }
-        } else {
-            this.anims.stop()
-            this.setFrame(this.idleFrame())
-            this.setOrigin(0.5, 0.5)
-        }
-        this.setDepth(this.y)
+        this.moving = this.moving ? distance > STOP_DISTANCE : distance > START_DISTANCE
+        const direction = new Phaser.Math.Vector2(target.x - this.x, target.y - this.y)
+        this.move(this.moving ? direction.normalize() : direction.reset())
     }
 }
