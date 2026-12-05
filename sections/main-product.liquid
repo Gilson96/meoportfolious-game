@@ -1,15 +1,18 @@
 <section class="main-product page-width">
   <div class="main-product__layout">
     <div class="main-product__media pixel-panel">
-      {%- if product.featured_image -%}
-        <img
-          class="main-product__image"
-          src="{{ product.featured_image | image_url: width: 600 }}"
-          alt="{{ product.featured_image.alt | default: product.title | escape }}"
-          width="600"
-          height="{{ 600 | divided_by: product.featured_image.aspect_ratio | round }}"
-        >
-      {%- endif -%}
+      {%- liquid
+        assign preview_slug = product.title | handleize | replace: '-', '_'
+        assign preview_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: preview_slug | append: '.png'
+      -%}
+      <img
+        class="main-product__image"
+        src="{{ preview_url }}"
+        alt="{{ product.featured_image.alt | default: product.title | escape }}"
+        width="128"
+        height="128"
+        {% if product.featured_image %}onerror="this.onerror=null;this.src='{{ product.featured_image | image_url: width: 600 }}'"{% endif %}
+      >
     </div>
 
     <div class="main-product__info pixel-panel">
