@@ -106,6 +106,7 @@ export default class StoreScene extends Phaser.Scene {
     this.game.events.on("close-panel", this.closePanel, this)
     this.game.events.on("close-arcade", this.closeArcade, this)
     this.game.events.on("close-checkout", this.returnFromCheckout, this)
+    this.game.events.on("skip-checkout-wait", this.finishCheckout, this)
     this.game.events.on("pet-loaded", this.onPetLoaded, this)
 
     if (interactions.some(({ kind }) => kind === "checkout")) this.game.events.emit("open-shop-session", this.shop.id)
@@ -122,6 +123,7 @@ export default class StoreScene extends Phaser.Scene {
       this.game.events.off("close-panel", this.closePanel, this)
       this.game.events.off("close-arcade", this.closeArcade, this)
       this.game.events.off("close-checkout", this.returnFromCheckout, this)
+      this.game.events.off("skip-checkout-wait", this.finishCheckout, this)
       this.game.events.off("pet-loaded", this.onPetLoaded, this)
       window.removeEventListener("focus", this.returnFromCheckout)
       this.closeCheckout()

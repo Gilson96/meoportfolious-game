@@ -25,7 +25,9 @@ export default class MainScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.on("progress", (value: number) => this.game.events.emit("load-progress", value))
+    const onProgress = (value: number) => this.game.events.emit("load-progress", value)
+    this.load.on("progress", onProgress)
+    this.load.once("complete", () => this.load.off("progress", onProgress))
     Player.preload(this)
     Shop.preload(this)
     this.load.atlas("world", asset("World/world.png"), asset("World/world_atlas.json"))

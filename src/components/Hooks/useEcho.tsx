@@ -1,4 +1,5 @@
-import { memo, useEffect } from "react"
+import { memo, useCallback, useEffect } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { useEchoPublic } from "@laravel/echo-react"
 import { useGameSession, useSessionId } from "./store"
 import { useGetShop } from "./useGetQueries"
@@ -17,22 +18,28 @@ export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onP
     const gameSessionId = useSessionId((state) => state.gameSessionId)
     const updateEquipped_item_slug = useGameSession((state) => state.updateEquipped_item_slug)
     const updateCredits = useGameSession((state) => state.updateCredits)
-    
+    const queryClient = useQueryClient()
+
+    const setCredits = useCallback((credits: number) => {
+        updateCredits(credits)
+        queryClient.setQueryData<GameSessionInventoryTypes>(["gameSession", gameSessionId], (old) => old && { ...old, credits })
+    }, [gameSessionId, queryClient, updateCredits])
+
     useEffect(() => {
         const onMessage = (event: MessageEvent) => {
             if (event.origin !== SHOP_ORIGIN || !isItemPurchased(event.data)) return
-            updateCredits(event.data.credits)
+            setCredits(event.data.credits)
         }
         window.addEventListener("message", onMessage)
         return () => window.removeEventListener("message", onMessage)
-    }, [updateCredits])
+    }, [setCredits])
 
     useEchoPublic<GameSessionInventoryTypes>(`game-session.${gameSessionId}`, "GameSessionInventoryUpdated", (res) => {
             const boughtKey = res.purchased?.[res.purchased.length - 1]
             const item = res.inventory.find((entry) => entry.sprite_key === boughtKey)
                 ?? res.inventory[res.inventory.length - 1]
             const shop = shops?.find((shop) => shop.id === item.shop_id)
-            updateCredits(res.credits)
+            setCredits(res.credits)
             if (shop?.sprite_key === 'pet_shop') {
                 onPet(item)
                 return
@@ -40,7 +47,7 @@ export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onP
             updateEquipped_item_slug(item.sprite_key)
             onUpdate()
         },
-        [gameSessionId, shops],
+        [gameSessionId, shops, setCredits],
     )
     return null
 })

@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { DoorOpen } from "lucide-react"
 import { memo, useEffect } from "react"
 import { shopInfoQuery } from "../Hooks/useGetQueries"
-import { HousePanel } from "./HousePanel"
+import { HousePanel, PanelStatus } from "./HousePanel"
 import { SkillIcon } from "./SkillIcon"
 
 const sectionTitle =
@@ -14,7 +14,7 @@ export const ShopInfoPanel = memo(function ShopInfoPanel({
   onClose,
   onEnter,
 }: ShopInfoPanelPropsTypes) {
-  const { data: shopInfo } = useQuery(shopInfoQuery)
+  const { data: shopInfo, isError } = useQuery(shopInfoQuery)
   const info = shopInfo?.[shopKey]
 
   useEffect(() => {
@@ -27,7 +27,12 @@ export const ShopInfoPanel = memo(function ShopInfoPanel({
     return () => window.removeEventListener("keydown", onKey)
   }, [onEnter, shopKey])
 
-  if (!info) return null
+  if (!info)
+    return (
+      <HousePanel title="Info" onClose={onClose}>
+        <PanelStatus failed={isError || !!shopInfo} />
+      </HousePanel>
+    )
   const { title, tagline, pitch, built, skills } = info
 
   return (

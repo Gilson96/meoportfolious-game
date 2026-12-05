@@ -3,15 +3,20 @@ import { useQuery } from "@tanstack/react-query"
 import { Download } from "lucide-react"
 import { memo } from "react"
 import { aboutMeQuery } from "../Hooks/useGetQueries"
-import { HousePanel } from "./HousePanel"
+import { HousePanel, PanelStatus } from "./HousePanel"
 import { SkillIcon } from "./SkillIcon"
 
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
 
 export const AboutPanel = memo(function AboutPanel({ onClose }: AboutPanelPropsTypes) {
-  const { data: aboutMe } = useQuery(aboutMeQuery)
-  if (!aboutMe) return null
+  const { data: aboutMe, isError } = useQuery(aboutMeQuery)
+  if (!aboutMe)
+    return (
+      <HousePanel title="About Me" onClose={onClose}>
+        <PanelStatus failed={isError} />
+      </HousePanel>
+    )
   const { name, role, about, skills, cv_url: cvUrl } = aboutMe
 
   return (

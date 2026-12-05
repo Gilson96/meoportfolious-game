@@ -195,6 +195,8 @@ export type HousePanelPropsTypes = {
   size?: "md" | "lg"
 }
 
+export type PanelStatusPropsTypes = { failed: boolean }
+
 export type AboutPanelPropsTypes = { onClose: () => void }
 
 export type ShopInfoPanelPropsTypes = {

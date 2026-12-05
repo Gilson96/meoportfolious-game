@@ -1,6 +1,14 @@
-import type { HousePanelPropsTypes } from "../dataTypes"
+import type { HousePanelPropsTypes, PanelStatusPropsTypes } from "../dataTypes"
 import { useEffect } from "react"
 import { X } from "lucide-react"
+
+export function PanelStatus({ failed }: PanelStatusPropsTypes) {
+  return (
+    <p role="status" className="p-5 text-center font-pixel text-sm">
+      {failed ? "Couldn't load this right now. Try again later." : "Loading..."}
+    </p>
+  )
+}
 
 export function HousePanel({
   title,

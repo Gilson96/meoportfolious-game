@@ -34,6 +34,15 @@ export function App() {
   useEffect(() => {
     if (purchased && checkout === 'closed') window.location.reload()
   }, [purchased, checkout])
+  const skipCheckoutWait = useCallback(() => gameRef.current?.events.emit('skip-checkout-wait'), [])
+  useEffect(() => {
+    if (checkout !== 'receiving') return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') skipCheckoutWait()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [checkout, skipCheckoutWait])
 
   return (
     <div className="relative h-svh w-full overflow-hidden bg-[#18171c]">
@@ -42,12 +51,18 @@ export function App() {
       {loadingDone && <CreditsHud />}
       {arcadeGame && <ArcadeOverlay game={arcadeGame} onClose={closeArcade} />}
       {(checkout === 'open' || checkout === 'receiving') && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/50">
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/50"
+          onClick={checkout === 'receiving' ? skipCheckoutWait : undefined}
+        >
           <PixelSpinner />
           {checkout === 'receiving' && (
-            <p role="status" className="pixel-title animate-pop-in text-lg motion-reduce:animate-none">
-              Checking your order...
-            </p>
+            <>
+              <p role="status" className="pixel-title animate-pop-in text-lg motion-reduce:animate-none">
+                Checking your order...
+              </p>
+              <p className="font-pixel text-sm text-[#f6e7c8]/80">Press Esc or click to skip</p>
+            </>
           )}
         </div>
       )}
