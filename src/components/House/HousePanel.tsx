@@ -54,5 +54,3 @@ export function HousePanel({
     </div>
   )
 }
-
-export default HousePanel

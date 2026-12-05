@@ -1,12 +1,12 @@
 import { useMutation } from "@tanstack/react-query"
-import { useGameSession, useSessionId } from "../Hooks/store"
+import { useGameSession, useSessionId } from "./store"
 import type { ShopTypes } from "../dataTypes"
-import instance from "./useAxios"
+import instance from "./api"
 
 export const usePostGameSession = () => {
   const updateGameSessionId = useSessionId((state) => state.updateGameSessionId)
 
-  const { isPending, error, isError, isSuccess, mutate } = useMutation({
+  return useMutation({
     mutationFn: () => {
       return instance
         .post<{ id: string }>("/game-session", useGameSession.getState())
@@ -14,36 +14,26 @@ export const usePostGameSession = () => {
     },
     onSuccess: (data) => updateGameSessionId(data.id),
   })
-
-  return { isPending, error, isError, isSuccess, mutate }
 }
 
 export const usePostShopSession = () => {
   const updateShopSessionId = useSessionId((state) => state.updateShopSessionId)
 
-  const { isPending, error, isError, isSuccess, mutate } = useMutation({
+  return useMutation({
     mutationFn: (shopId: ShopTypes["id"]) => {
       return instance
-        .post<{ id: string }>(`/shop/${shopId}/session`, null, {
-          headers: {
-            "X-Game-Session": useSessionId.getState().gameSessionId ?? "",
-          },
-        })
+        .post<{ id: string }>(`/shop/${shopId}/session`)
         .then((res) => res.data)
     },
     onSuccess: (data) => updateShopSessionId(data.id),
   })
-
-  return { isPending, error, isError, isSuccess, mutate }
 }
 
 export const useDeleteShopSession = () => {
   const updateShopSessionId = useSessionId((state) => state.updateShopSessionId)
 
-  const { isPending, error, isError, isSuccess, mutate } = useMutation({
+  return useMutation({
     mutationFn: () => instance.delete("/shop-session"),
     onSettled: () => updateShopSessionId(null),
   })
-
-  return { isPending, error, isError, isSuccess, mutate }
 }

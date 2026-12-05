@@ -43,13 +43,13 @@ export type SessionIdActionsTypes = {
   ) => void
 }
 
-export type PointTypes = { x: number; y: number }
+type PointTypes = { x: number; y: number }
 
-export type RectTypes = PointTypes & { width: number; height: number }
+type RectTypes = PointTypes & { width: number; height: number }
 
 type SizeTypes = { width: number; height: number }
 
-export type ShopConfigTypes = {
+type ShopConfigTypes = {
   sprite_key: string
   textureURL: string
   atlasURL: string
@@ -73,7 +73,7 @@ export type HousePanelTypes = "about"
 // ---- panel text served by the backend (GET /about-me, GET /shop-info)
 
 // icon names a logo in meoportfolious-assets/UI/skills; an unknown one shows no icon
-export type SkillTypes = { name: string; icon: string }
+type SkillTypes = { name: string; icon: string }
 
 export type AboutMeTypes = {
   name: string
@@ -96,7 +96,7 @@ export type ArcadeGameTypes = "snake" | "tic-tac-toe" | "memory"
 
 // ---- layouts served by meoportfolious-assets (World/layout.json, Interiors/layout.json)
 
-export type ResourceTypes = PointTypes & {
+type ResourceTypes = PointTypes & {
   frame: string
   radius?: number
   collider?: SizeTypes

@@ -57,5 +57,3 @@ export const ArcadeOverlay = memo(function ArcadeOverlay({ game, onClose }: { ga
     </div>
   )
 })
-
-export default ArcadeOverlay

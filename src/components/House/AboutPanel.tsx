@@ -81,5 +81,3 @@ export const AboutPanel = memo(function AboutPanel({ onClose }: { onClose: () =>
     </HousePanel>
   )
 })
-
-export default AboutPanel

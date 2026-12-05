@@ -86,5 +86,3 @@ export const ShopInfoPanel = memo(function ShopInfoPanel({
     </HousePanel>
   )
 })
-
-export default ShopInfoPanel

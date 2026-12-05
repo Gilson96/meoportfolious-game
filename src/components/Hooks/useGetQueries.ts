@@ -9,7 +9,7 @@ import type {
   ShopTypes,
 } from "../dataTypes"
 import { useSessionId } from "./store"
-import instance from "./useAxios"
+import instance from "./api"
 
 const isSessionRejected = (err: unknown) =>
   isAxiosError(err) && err.response?.status === 401
@@ -17,7 +17,7 @@ const isSessionRejected = (err: unknown) =>
 export const useGetGameSession = () => {
   const gameSessionId = useSessionId((state) => state.gameSessionId) ?? ""
 
-  const { isLoading, isFetching, error, data, isError, refetch } = useQuery<
+  const { data, isError } = useQuery<
     GameSessionTypes & GameSessionInventoryTypes
   >({
     queryKey: ["gameSession", gameSessionId],
@@ -36,11 +36,11 @@ export const useGetGameSession = () => {
     retry: (failureCount, err) => !isSessionRejected(err) && failureCount < 3,
   })
 
-  return { isLoading, isFetching, error, gameSession: data, isError, refetch }
+  return { gameSession: data, isError }
 }
 
 export const useGetShop = () => {
-  const { isLoading, isFetching, error, data, isError } = useQuery<ShopTypes[]>(
+  const { data, isError } = useQuery<ShopTypes[]>(
     {
       queryKey: ["shop"],
       queryFn: () =>
@@ -50,7 +50,7 @@ export const useGetShop = () => {
     }
   )
 
-  return { isLoading, isFetching, error, shops: data, isError }
+  return { shops: data, isError }
 }
 
 // the About Me and info-board text: it changes rarely, so it is fetched once (prefetched in main.tsx)

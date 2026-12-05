@@ -111,5 +111,3 @@ export function PixelSpinner() {
     />
   )
 }
-
-export default Loading

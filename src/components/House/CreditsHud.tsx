@@ -21,5 +21,3 @@ export const CreditsHud = memo(function CreditsHud() {
     </div>
   )
 })
-
-export default CreditsHud
