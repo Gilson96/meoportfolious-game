@@ -1,7 +1,8 @@
 import type { AnimationTypes, ResourceTypes } from "../dataTypes"
 
-// A map decoration from World/layout.json: a plain sprite from the world atlas (its pivot is the
-// frame's pivot), plus a static body when it is solid. Ground decor has no body at all.
+// A map decoration from World/layout.json (trees, flowers, the lake, the fisherman...): a plain
+// sprite from the world atlas (its pivot is the frame's pivot), plus a static body when it is
+// solid. Ground decor has no body at all.
 export default function addResource(
   scene: Phaser.Scene,
   { frame, x, y, radius, collider, colliderOffsetY = 0, ground }: ResourceTypes,
@@ -16,21 +17,34 @@ export default function addResource(
   if (animation) animate(sprite, frame, animation)
 }
 
-// play once, rest on the first frame for a random while, repeat: keeps the scene calm and stops
-// neighbouring resources from moving in lockstep
-function animate(sprite: Phaser.GameObjects.Sprite, frame: string, { frames, frameRate, rest: [min, max], glow }: AnimationTypes) {
-  const { anims, time } = sprite.scene
-  if (!anims.exists(frame))
-    anims.create({ key: frame, frames: anims.generateFrameNames("world", { prefix: `${frame}-`, end: frames - 1 }), frameRate })
+// creates (once) an animation over world atlas frames `${name}-<index>`
+export function addAnimation(scene: Phaser.Scene, name: string, indexes: number[], frameRate: number, loop: boolean) {
+  if (!scene.anims.exists(name))
+    scene.anims.create({
+      key: name,
+      frames: indexes.map((i) => ({ key: "world", frame: `${name}-${i}` })),
+      frameRate,
+      repeat: loop ? -1 : 0,
+    })
+}
 
+// A looping animation just plays. The others play once, then rest on the first frame for a random
+// while, and repeat: keeps the scene calm and stops neighbours from moving in lockstep.
+function animate(sprite: Phaser.GameObjects.Sprite, frame: string, { frames, frameRate, loop = false, rest: [min, max] = [0, 0], glow }: AnimationTypes) {
+  addAnimation(sprite.scene, frame, [...Array(frames).keys()], frameRate, loop)
+  if (glow) addGlow(sprite)
+  if (loop) {
+    sprite.play(frame)
+    return
+  }
+
+  const { time } = sprite.scene
   const rest = () => {
     sprite.setFrame(`${frame}-0`)
     time.delayedCall(Phaser.Math.Between(min, max), () => sprite.active && sprite.play(frame))
   }
   sprite.on(Phaser.Animations.Events.ANIMATION_COMPLETE, rest)
   rest()
-
-  if (glow) addGlow(sprite)
 }
 
 // soft warm halo behind the lamp head that pulses and flickers

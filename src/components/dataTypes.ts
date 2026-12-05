@@ -87,8 +87,9 @@ export type ResourceTypes = PointTypes & {
 export type AnimationTypes = {
   frames: number
   frameRate: number
-  // plays once, then rests on its first frame for a random time (ms)
-  rest: [number, number]
+  // loops forever, or plays once and then rests on its first frame for a random time (ms)
+  loop?: boolean
+  rest?: [number, number]
   glow?: boolean
 }
 
@@ -106,7 +107,6 @@ export type ShopLayoutTypes = {
 
 export type WorldLayoutTypes = {
   spawn: PointTypes
-  fisherman: PointTypes
   shops: Record<string, ShopLayoutTypes>
   animations: Record<string, AnimationTypes>
   resources: ResourceTypes[]

@@ -2,7 +2,6 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
 import addResource from "../Entities/Resource"
-import addFisherman from "../Entities/Fisherman"
 import KeyPrompt from "../Entities/KeyPrompt"
 import Shop from "../Entities/Shop"
 import SpeechBubble from "../Entities/SpeechBubble"
@@ -92,8 +91,6 @@ export default class MainScene extends Phaser.Scene {
     this.signPrompt = new KeyPrompt(this, "read-board").setDepth(UI_DEPTH)
 
     layout.resources.forEach((resource) => addResource(this, resource, layout.animations[resource.frame]))
-    // old man fishing from a boat in the middle of the lake (decorative, not interactable)
-    addFisherman(this, layout.fisherman.x, layout.fisherman.y)
 
     this.cameras.main.setBounds(0, 0, width, height)
     this.cameras.main.startFollow(this.player, true)

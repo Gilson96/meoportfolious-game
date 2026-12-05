@@ -1,4 +1,6 @@
-type PromptMeta = { scale: number; durations: number[]; keys: Record<string, string> }
+import { addAnimation } from "./Resource"
+
+type PromptMeta = { scale: number; sequence: number[]; frameRate: number; keys: Record<string, string> }
 
 // what the world atlas says about its prompts (World/world_atlas.json "prompts")
 export const promptMeta = (scene: Phaser.Scene): PromptMeta => (scene.textures.get("world").customData as { prompts: PromptMeta }).prompts
@@ -13,15 +15,9 @@ export default class KeyPrompt extends Phaser.GameObjects.Sprite {
     const key = `prompt-${id}`
     super(scene, 0, 0, "world", `${key}-0`)
     scene.add.existing(this)
-    const { scale, durations } = promptMeta(scene)
+    const { scale, sequence, frameRate } = promptMeta(scene)
     this.size = scale
-    if (!scene.anims.exists(key))
-      scene.anims.create({
-        key,
-        frames: durations.map((duration, i) => ({ key: "world", frame: `${key}-${i}`, duration })),
-        frameRate: 1000,
-        repeat: -1,
-      })
+    addAnimation(scene, key, sequence, frameRate, true)
     this.play(key).setAlpha(0).setScale(scale * 0.8).setVisible(false)
   }
 
