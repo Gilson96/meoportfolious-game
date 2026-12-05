@@ -1,3 +1,4 @@
+import { asset } from "../MainScene/sceneUtils"
 import { useEffect, useState } from "react"
 
 const WELCOME_HOLD_MS = 700
@@ -102,26 +103,14 @@ export function Loading({
   )
 }
 
-const DOTS = 8
-
+// UI/spinner.png in meoportfolious-assets: 8 frames side by side, stepped through by CSS
 export function PixelSpinner() {
   return (
-    <div aria-hidden className="relative size-14">
-      {Array.from({ length: DOTS }, (_, i) => (
-        <span
-          key={i}
-          className="absolute top-1/2 left-1/2 -mt-1.5 -ml-1.5 size-3"
-          style={{
-            transform: `rotate(${(360 / DOTS) * i}deg) translateY(-1.25rem)`,
-          }}
-        >
-          <span
-            className="block size-full animate-pixel-fade bg-[#f6c445] shadow-[0_0_0_2px_#2b1a10] motion-reduce:animate-none"
-            style={{ animationDelay: `${(i - DOTS) * 0.1}s` }}
-          />
-        </span>
-      ))}
-    </div>
+    <div
+      aria-hidden
+      className="size-14 animate-spinner bg-size-[800%_100%] motion-reduce:animate-none"
+      style={{ backgroundImage: `url(${asset("UI/spinner.png")})` }}
+    />
   )
 }
 
