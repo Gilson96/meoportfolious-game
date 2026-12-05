@@ -10,14 +10,15 @@ type ShopData = {
   isStatic?: boolean
 }
 
-// Shops are a solid rectangle the size of their sprite by default. A shop listed here has a stairs
-// up to its door, so instead it only has a circle collider right at the door (offset from the
-// sprite's centre, in the sprite's own pixels) and the player is always drawn on top of it.
 const DOOR_COLLIDERS: Record<
   ShopTypes["sprite_key"],
   { offsetX: number; offsetY: number; radius: number }
 > = {
-  my_house: { offsetX: 0, offsetY: 35, radius: 14 },
+  my_house: { offsetX: 0, offsetY: 38, radius: 20 },
+}
+
+const WING_COLLIDERS: Record<ShopTypes["sprite_key"], { width: number; top: number; offsetY: number }> = {
+  my_house: { width: 0.35, top: 0.20, offsetY: -30 },
 }
 
 export default class Shop extends Phaser.Physics.Matter.Sprite {
@@ -49,6 +50,20 @@ export default class Shop extends Phaser.Physics.Matter.Sprite {
       this.setOrigin(0.5 + offsetX / width, 0.5 + offsetY / height)
       // below every y-sorted object, so the player and the stairs' visitors stay on top
       this.setDepth(1)
+
+      const wing = WING_COLLIDERS[shop.sprite_key]
+      if (wing) {
+        const wingWidth = width * wing.width
+        const wingHeight = height * (1 - wing.top)
+        const wingY = y - height / 2 + height * wing.top + wingHeight / 2 + wing.offsetY
+        ;[-1, 1].forEach((side) => {
+          const wingX = x + side * (width / 2 - wingWidth / 2)
+          scene.matter.add.rectangle(wingX, wingY, wingWidth, wingHeight, {
+            isStatic: true,
+            label: "shopWingCollider",
+          })
+        })
+      }
       return
     }
 
