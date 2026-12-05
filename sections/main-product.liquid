@@ -9,8 +9,8 @@
         class="main-product__image"
         src="{{ preview_url }}"
         alt="{{ product.featured_image.alt | default: product.title | escape }}"
-        width="128"
-        height="128"
+        width="256"
+        height="256"
         {% if product.featured_image %}onerror="this.onerror=null;this.src='{{ product.featured_image | image_url: width: 600 }}'"{% endif %}
       >
     </div>
