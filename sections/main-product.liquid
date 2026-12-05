@@ -3,7 +3,7 @@
     <div class="main-product__media pixel-panel">
       {%- liquid
         assign preview_slug = product.title | handleize | replace: '-', '_'
-        assign preview_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: preview_slug | append: '.png'
+        assign preview_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: preview_slug | append: '.png?v=256'
       -%}
       <img
         class="main-product__image"
