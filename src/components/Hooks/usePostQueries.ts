@@ -22,10 +22,10 @@ export const usePostShopSession = () => {
   return useMutation({
     mutationFn: (shopId: ShopTypes["id"]) => {
       return instance
-        .post<{ id: string }>(`/shop/${shopId}/session`)
+        .post<{ id: string; purchase_token: string }>(`/shop/${shopId}/session`)
         .then((res) => res.data)
     },
-    onSuccess: (data) => updateShopSessionId(data.id),
+    onSuccess: (data) => updateShopSessionId(data.id, data.purchase_token),
   })
 }
 

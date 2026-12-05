@@ -33,12 +33,16 @@ export type GameSessionInventoryTypes = {
 export type SessionIdTypes = {
   gameSessionId: string | null
   shopSessionId: string | null
+  shopPurchaseToken: string | null
   welcomedSessionId: string | null
 }
 
 export type SessionIdActionsTypes = {
   updateGameSessionId: (gameSessionId: SessionIdTypes["gameSessionId"]) => void
-  updateShopSessionId: (shopSessionId: SessionIdTypes["shopSessionId"]) => void
+  updateShopSessionId: (
+    shopSessionId: SessionIdTypes["shopSessionId"],
+    shopPurchaseToken?: SessionIdTypes["shopPurchaseToken"]
+  ) => void
   updateWelcomedSessionId: (
     welcomedSessionId: SessionIdTypes["welcomedSessionId"]
   ) => void
@@ -208,3 +212,15 @@ export type ShopInfoPanelPropsTypes = {
 export type ArcadeOverlayPropsTypes = { game: ArcadeGameTypes; onClose: () => void }
 
 export type SkillIconPropsTypes = { icon: string; className?: string }
+
+export type SpeechTypes = Record<string, string>
+
+export type SpeechBubbleOptionsTypes = {
+  scene: Phaser.Scene
+  target: Phaser.GameObjects.Components.Transform
+  text: string
+  depth: number
+  typeSpeed?: number
+  lingerMs?: number
+  onClose?: () => void
+}

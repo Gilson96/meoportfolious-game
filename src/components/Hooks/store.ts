@@ -12,9 +12,10 @@ export const useSessionId = create<SessionIdTypes & SessionIdActionsTypes>()(
     (set) => ({
       gameSessionId: null,
       shopSessionId: null,
+      shopPurchaseToken: null,
       welcomedSessionId: null,
       updateGameSessionId: (gameSessionId) => set({ gameSessionId }),
-      updateShopSessionId: (shopSessionId) => set({ shopSessionId }),
+      updateShopSessionId: (shopSessionId, shopPurchaseToken = null) => set({ shopSessionId, shopPurchaseToken }),
       updateWelcomedSessionId: (welcomedSessionId) =>
         set({ welcomedSessionId }),
     }),

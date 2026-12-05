@@ -26,6 +26,7 @@ export default class StoreScene extends Phaser.Scene {
   state: ShopSceneStateTypes = "walking"
   checkoutPopup: Window | null = null
   petArrived = false
+  purchaseSeen = false
   petWait: Phaser.Time.TimerEvent | null = null
 
   constructor() {
@@ -40,6 +41,7 @@ export default class StoreScene extends Phaser.Scene {
     this.state = "walking"
     this.checkoutPopup = null
     this.petArrived = false
+    this.purchaseSeen = false
     this.petWait = null
     this.pet = null
     this.petResting = false
@@ -108,6 +110,7 @@ export default class StoreScene extends Phaser.Scene {
     this.game.events.on("close-checkout", this.returnFromCheckout, this)
     this.game.events.on("skip-checkout-wait", this.finishCheckout, this)
     this.game.events.on("pet-loaded", this.onPetLoaded, this)
+    this.game.events.on("pet-purchased", this.onPurchaseSeen, this)
 
     if (interactions.some(({ kind }) => kind === "checkout")) this.game.events.emit("open-shop-session", this.shop.id)
 
@@ -117,6 +120,7 @@ export default class StoreScene extends Phaser.Scene {
     this.cameras.main.fadeIn(FADE_MS)
 
     window.addEventListener("focus", this.returnFromCheckout)
+    window.addEventListener("message", this.onCheckoutMessage)
 
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.fitCameraToScreen, this)
@@ -125,7 +129,9 @@ export default class StoreScene extends Phaser.Scene {
       this.game.events.off("close-checkout", this.returnFromCheckout, this)
       this.game.events.off("skip-checkout-wait", this.finishCheckout, this)
       this.game.events.off("pet-loaded", this.onPetLoaded, this)
+      this.game.events.off("pet-purchased", this.onPurchaseSeen, this)
       window.removeEventListener("focus", this.returnFromCheckout)
+      window.removeEventListener("message", this.onCheckoutMessage)
       this.closeCheckout()
     })
   }
@@ -134,8 +140,18 @@ export default class StoreScene extends Phaser.Scene {
     this.pet = new Pet(this, this.player.x + 30, this.player.y, texture)
   }
 
+  onPurchaseSeen() {
+    this.purchaseSeen = true
+  }
+
+  onCheckoutMessage = (event: MessageEvent) => {
+    if (this.checkoutPopup && event.source === this.checkoutPopup && event.data?.type === "item-purchased") this.purchaseSeen = true
+  }
+
   onPetLoaded(pet: ItemTypes) {
     this.pet?.destroy()
+    this.petResting = false
+    this.registry.set("petAtHome", false)
     this.addPet(pet.sprite_key)
     this.pet!.setAlpha(0)
     this.tweens.add({ targets: this.pet, alpha: 1, duration: PET_FADE_MS, delay: FADE_MS })
@@ -205,16 +221,18 @@ export default class StoreScene extends Phaser.Scene {
     }
 
     if (!this.hasCredits()) return
-    const sessionId = useSessionId.getState().shopSessionId
+    const { shopSessionId: sessionId, shopPurchaseToken } = useSessionId.getState()
     if (!sessionId) return this.showMessage("Checkout is loading, try again")
+    const tokenHash = shopPurchaseToken ? `#purchase_token=${shopPurchaseToken}` : ""
     const { availWidth, availHeight } = window.screen
     this.checkoutPopup = window.open(
-      `${this.shop.shop_link}?shop_session_id=${sessionId}`,
+      `${this.shop.shop_link}?shop_session_id=${sessionId}${tokenHash}`,
       `${this.shop.sprite_key}-checkout`,
       `popup,left=0,top=0,width=${availWidth},height=${availHeight}`
     )
     if (!this.checkoutPopup) return
     this.petArrived = false
+    this.purchaseSeen = false
     this.pause("checkout")
     this.game.events.emit("checkout-open")
   }
@@ -249,7 +267,7 @@ export default class StoreScene extends Phaser.Scene {
 
   returnFromCheckout = () => {
     if (this.state !== "checkout") return
-    if (this.shop.sprite_key !== PET_SHOP || this.petArrived) {
+    if (this.shop.sprite_key !== PET_SHOP || this.petArrived || !this.purchaseSeen) {
       this.closeCheckout()
       return this.resume("checkout")
     }

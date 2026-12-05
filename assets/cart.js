@@ -7,19 +7,21 @@
   }
 
   var STORAGE_KEY = 'meoportfolious_shop_session_id';
+  var TOKEN_KEY = 'meoportfolious_purchase_token';
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var TOKEN = /^[0-9a-f]{64}$/;
 
-  function readStorage() {
+  function readStorage(key) {
     try {
-      return sessionStorage.getItem(STORAGE_KEY);
+      return sessionStorage.getItem(key || STORAGE_KEY);
     } catch (error) {
       return null;
     }
   }
 
-  function writeStorage(value) {
+  function writeStorage(value, key) {
     try {
-      sessionStorage.setItem(STORAGE_KEY, value);
+      sessionStorage.setItem(key || STORAGE_KEY, value);
     } catch (error) {}
   }
 
@@ -29,6 +31,17 @@
   if (fromUrl && UUID.test(fromUrl)) writeStorage(fromUrl);
   var stored = readStorage();
   var shopSessionId = stored && UUID.test(stored) ? stored : null;
+
+  // The purchase token comes in the URL fragment, which is never sent to servers or in the
+  // Referer header. Keep it in sessionStorage and drop it from the address bar.
+  var tokenFromHash = new URLSearchParams(window.location.hash.slice(1)).get('purchase_token');
+  if (tokenFromHash && TOKEN.test(tokenFromHash)) writeStorage(tokenFromHash, TOKEN_KEY);
+  if (tokenFromHash !== null && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  var storedToken = readStorage(TOKEN_KEY);
+  var purchaseToken = storedToken && TOKEN.test(storedToken) ? storedToken : null;
+  if (!purchaseToken) shopSessionId = null;
 
   var root = document.querySelector('[data-buy-root]');
   if (!root) return;
@@ -80,6 +93,7 @@
   }
 
   function errorText(status, data) {
+    if (status === 403) return 'This shop link is not valid any more. Open this shop from the game again.';
     if (status === 404) return 'Your game session ended. Open this shop from the game again.';
     if (status === 422 && data && data.errors) {
       var first = Object.keys(data.errors)[0];
@@ -99,6 +113,7 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
         shop_session_id: shopSessionId,
+        purchase_token: purchaseToken,
         // Stable while retrying one attempt, so a repeated request is not charged twice.
         cart_id: shopSessionId + ':' + productId + ':' + attemptId,
         items: [{ product_id: String(productId), quantity: 1 }],
@@ -123,9 +138,10 @@
           attemptId = newAttemptId();
           return;
         }
-        if (result.status === 422 && result.data.message === 'You are already wearing this.') {
+        var inUseMessages = ['You are already wearing this.', 'This pet is already with you.'];
+        if (result.status === 422 && inUseMessages.indexOf(result.data.message) !== -1) {
           isOwned = true;
-          setMessage('You are already wearing this', 'error');
+          setMessage(result.data.message.replace(/\.$/, ''), 'error');
           return;
         }
         setMessage(errorText(result.status, result.data), 'error');
