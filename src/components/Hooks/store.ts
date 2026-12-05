@@ -12,13 +12,19 @@ export const useSessionId = create<SessionIdTypes & SessionIdActionsTypes>()(
     (set) => ({
       gameSessionId: null,
       shopSessionId: null,
+      welcomedSessionId: null,
       updateGameSessionId: (gameSessionId) => set({ gameSessionId }),
       updateShopSessionId: (shopSessionId) => set({ shopSessionId }),
+      updateWelcomedSessionId: (welcomedSessionId) =>
+        set({ welcomedSessionId }),
     }),
     {
       name: "session-id",
       storage: createJSONStorage(() => sessionStorage),
-      partialize: (state) => ({ gameSessionId: state.gameSessionId }),
+      partialize: (state) => ({
+        gameSessionId: state.gameSessionId,
+        welcomedSessionId: state.welcomedSessionId,
+      }),
     }
   )
 )
