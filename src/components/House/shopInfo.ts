@@ -5,8 +5,6 @@ export type ShopInfoTypes = {
   tagline: string
   // what it is
   pitch: string
-  // why it was built (optional)
-  why?: string
   built: { name: string; icon: SkillIconKeys }[]
   // short skill tags shown as text under the icons (optional)
   skills?: string[]
@@ -32,8 +30,7 @@ export const shopInfo: Record<string, ShopInfoTypes> = {
     title: "Clothes Store",
     tagline: "Where the game meets real e-commerce",
     pitch:
-      "A working Shopify store inside the game. Pick an outfit, check out in a real checkout, and your character wears it right away.",
-    why: "I wanted to show I can connect a game to a real payment flow and keep both in sync, not just build screens.",
+      "Use the button below to step inside, then approach the counter on the right and press O to begin checkout. Once the purchase is confirmed, your credits update and the game reloads with your character wearing the new outfit.",
     built: [
       { name: "Shopify", icon: "shopify" },
       { name: "Laravel", icon: "laravel" },
@@ -52,7 +49,7 @@ export const shopInfo: Record<string, ShopInfoTypes> = {
     title: "Pet Shop",
     tagline: "Adopt a friend, live",
     pitch:
-      "Buy a pet and it trots up beside you instantly. Live, connected experiences are my thing.",
+      "Use the button below to step inside, then approach the counter on the right and press O to begin checkout. Once the purchase is confirmed, your credits update and your new pet appears beside you, following you around the village and staying with you when you return. If it ever gets in the way, step into My House and press L to leave it resting at home, then press L again to call it back.",
     built: [
       { name: "Laravel", icon: "laravel" },
       { name: "PHP", icon: "php" },
@@ -65,7 +62,7 @@ export const shopInfo: Record<string, ShopInfoTypes> = {
     title: "Arcade",
     tagline: "Play, don't just read",
     pitch:
-      "Snake, Tic-Tac-Toe and Memory, built from scratch. Little touches of play make a site unforgettable.",
+      "Use the button below to step inside, then walk up to a machine and press P to play Snake, Tic-Tac-Toe or Memory. Press Esc to close a game and return to the arcade.",
     built: [
       { name: "JavaScript", icon: "javascript" },
       { name: "TypeScript", icon: "typescript" },
