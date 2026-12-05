@@ -40,11 +40,16 @@ export type GameSessionInventoryTypes = {
 export type SessionIdTypes = {
   gameSessionId: string | null
   shopSessionId: string | null
+  // the game session that has already been greeted with the welcome speech
+  welcomedSessionId: string | null
 }
 
 export type SessionIdActionsTypes = {
   updateGameSessionId: (gameSessionId: SessionIdTypes["gameSessionId"]) => void
   updateShopSessionId: (shopSessionId: SessionIdTypes["shopSessionId"]) => void
+  updateWelcomedSessionId: (
+    welcomedSessionId: SessionIdTypes["welcomedSessionId"]
+  ) => void
 }
 
 export type PlayerTypes = {
