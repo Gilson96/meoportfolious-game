@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { memo, useEffect } from "react"
 import { useEchoPublic } from "@laravel/echo-react"
 import { useGameSession, useSessionId } from "./store"
 import { useGetShop } from "./useGetQueries"
@@ -18,7 +18,7 @@ const isItemPurchased = (data: unknown): data is ItemPurchasedMessage =>
     (data as ItemPurchasedMessage).type === "item-purchased" &&
     typeof (data as ItemPurchasedMessage).credits === "number"
 
-export const GameSessionEvents = ({ onUpdate, onPet }: { onUpdate: () => void, onPet: (pet: ItemTypes) => void }) => {
+export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onPet }: { onUpdate: () => void, onPet: (pet: ItemTypes) => void }) {
     const { shops } = useGetShop()
     const gameSessionId = useSessionId((state) => state.gameSessionId)
     const updateEquipped_item_slug = useGameSession((state) => state.updateEquipped_item_slug)
@@ -52,5 +52,5 @@ export const GameSessionEvents = ({ onUpdate, onPet }: { onUpdate: () => void, o
         },
         [gameSessionId, shops],
     )
-    return <></>
-}
+    return null
+})

@@ -8,11 +8,12 @@ import { ShopInfoPanel } from './components/House/ShopInfoPanel'
 import { CreditsHud } from './components/House/CreditsHud'
 import { GameSessionEvents } from './components/Hooks/useEcho'
 import { ArcadeOverlay } from './components/House/ArcadeOverlay'
+import type { ItemTypes } from './components/dataTypes'
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
-  const { guidepost, closeGuidepost, enterShopFromPanel, shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
+  const { guidepost, closeGuidepost, enterShopFromPanel, shopId, panel, closePanel, percent, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)
@@ -22,6 +23,14 @@ export function App() {
   }, [])
   useShopSession(shopId);
   const [purchased, setPurchased] = useState(false)
+  const onPurchase = useCallback(() => {
+    setPurchased(true)
+    gameRef.current?.events.emit('close-checkout')
+  }, [])
+  const onPet = useCallback((pet: ItemTypes) => {
+    gameRef.current?.events.emit('pet-purchased', pet)
+    gameRef.current?.events.emit('close-checkout')
+  }, [])
   useEffect(() => {
     if (purchased && checkout === 'closed') window.location.reload()
   }, [purchased, checkout])
@@ -29,7 +38,7 @@ export function App() {
   return (
     <div className="relative h-svh w-full overflow-hidden bg-[#18171c]">
       <div ref={containerRef} className="h-full w-full" />
-      <GameSessionEvents onUpdate={() => { setPurchased(true); gameRef.current?.events.emit('close-checkout') }} onPet={(pet) => { gameRef.current?.events.emit('pet-purchased', pet); gameRef.current?.events.emit('close-checkout') }} />
+      <GameSessionEvents onUpdate={onPurchase} onPet={onPet} />
       {loadingDone && <CreditsHud />}
       {arcadeGame && <ArcadeOverlay game={arcadeGame} onClose={closeArcade} />}
       {checkout === 'open' && (
@@ -40,14 +49,14 @@ export function App() {
       {!loadingDone && (
         <Loading
           intro={playIntro}
-          progress={progress}
+          percent={percent}
           ready={ready}
           error={isError || createSessionError}
           onDone={finishLoading}
         />
       )}
       {panel === 'about' && <AboutPanel onClose={closePanel} />}
-      {guidepost && <ShopInfoPanel shopKey={guidepost} onClose={closeGuidepost} onEnter={() => enterShopFromPanel(guidepost)} />}
+      {guidepost && <ShopInfoPanel shopKey={guidepost} onClose={closeGuidepost} onEnter={enterShopFromPanel} />}
     </div>
   )
 }

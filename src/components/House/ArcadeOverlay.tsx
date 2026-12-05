@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { memo, useEffect } from 'react'
 import type { ArcadeGameTypes } from '../dataTypes'
 
 const GAME_TITLES: Record<ArcadeGameTypes, string> = {
@@ -18,7 +18,7 @@ function resolveGamesOrigin(): string {
 
 const GAMES_ORIGIN = resolveGamesOrigin()
 
-export function ArcadeOverlay({ game, onClose }: { game: ArcadeGameTypes; onClose: () => void }) {
+export const ArcadeOverlay = memo(function ArcadeOverlay({ game, onClose }: { game: ArcadeGameTypes; onClose: () => void }) {
   useEffect(() => {
     // The games live on the assets host and tell us when the player presses Esc inside them.
     const onMessage = (event: MessageEvent) => {
@@ -56,6 +56,6 @@ export function ArcadeOverlay({ game, onClose }: { game: ArcadeGameTypes; onClos
       </div>
     </div>
   )
-}
+})
 
 export default ArcadeOverlay

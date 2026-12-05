@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { Download } from "lucide-react"
+import { memo } from "react"
 import { aboutMeQuery } from "../Hooks/useGetQueries"
 import { HousePanel } from "./HousePanel"
 import { SkillIcon } from "./SkillIcon"
@@ -7,7 +8,7 @@ import { SkillIcon } from "./SkillIcon"
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
 
-export function AboutPanel({ onClose }: { onClose: () => void }) {
+export const AboutPanel = memo(function AboutPanel({ onClose }: { onClose: () => void }) {
   const { data: aboutMe } = useQuery(aboutMeQuery)
   if (!aboutMe) return null
   const { name, role, about, skills, cv_url: cvUrl } = aboutMe
@@ -79,6 +80,6 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
       </article>
     </HousePanel>
   )
-}
+})
 
 export default AboutPanel

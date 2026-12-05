@@ -1,5 +1,5 @@
 import { asset } from "../MainScene/sceneUtils"
-import { useEffect, useState } from "react"
+import { memo, useEffect, useState } from "react"
 
 const WELCOME_HOLD_MS = 700
 const MIN_LOADING_MS = 600
@@ -9,15 +9,15 @@ type Phase = "welcome" | "loading"
 
 type LoadingProps = {
   intro: boolean
-  progress: number // 0 to 1
+  percent: number // 0 to 100
   ready: boolean
   error?: boolean
   onDone: () => void
 }
 
-export function Loading({
+export const Loading = memo(function Loading({
   intro,
-  progress,
+  percent: loaded,
   ready,
   error = false,
   onDone,
@@ -28,9 +28,7 @@ export function Loading({
       !intro || window.matchMedia("(prefers-reduced-motion: reduce)").matches
   )
   const [minLoadingElapsed, setMinLoadingElapsed] = useState(false)
-  const percent = Math.round(
-    Math.min(Math.max(ready ? 1 : progress, 0), 1) * 100
-  )
+  const percent = ready ? 100 : loaded
 
   useEffect(() => {
     if (!risen || phase !== "welcome") return
@@ -101,7 +99,7 @@ export function Loading({
       </div>
     </div>
   )
-}
+})
 
 // UI/spinner.png in meoportfolious-assets: 8 frames side by side, stepped through by CSS
 export function PixelSpinner() {

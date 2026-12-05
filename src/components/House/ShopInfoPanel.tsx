@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { DoorOpen } from "lucide-react"
-import { useEffect } from "react"
+import { memo, useEffect } from "react"
 import { shopInfoQuery } from "../Hooks/useGetQueries"
 import { HousePanel } from "./HousePanel"
 import { SkillIcon } from "./SkillIcon"
@@ -8,14 +8,14 @@ import { SkillIcon } from "./SkillIcon"
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
 
-export function ShopInfoPanel({
+export const ShopInfoPanel = memo(function ShopInfoPanel({
   shopKey,
   onClose,
   onEnter,
 }: {
   shopKey: string
   onClose: () => void
-  onEnter: () => void
+  onEnter: (shopKey: string) => void
 }) {
   const { data: shopInfo } = useQuery(shopInfoQuery)
   const info = shopInfo?.[shopKey]
@@ -25,11 +25,11 @@ export function ShopInfoPanel({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) return
       if ((e.target as HTMLElement | null)?.closest("button, a")) return
-      onEnter()
+      onEnter(shopKey)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [onEnter])
+  }, [onEnter, shopKey])
 
   if (!info) return null
   const { title, tagline, pitch, built, skills } = info
@@ -77,7 +77,7 @@ export function ShopInfoPanel({
 
         <button
           type="button"
-          onClick={onEnter}
+          onClick={() => onEnter(shopKey)}
           className="inline-flex w-max items-center gap-2 rounded border-2 border-[#2b1a10] bg-[#4a8a57] px-4 py-2 font-pixel text-sm font-bold text-[#f6e7c8] uppercase shadow-[0_3px_0_#2b1a10] hover:bg-[#559863] focus-visible:ring-2 focus-visible:ring-[#f6c445] focus-visible:outline-none active:translate-y-px"
         >
           <DoorOpen className="size-4" strokeWidth={2.5} /> Enter {title}
@@ -85,6 +85,6 @@ export function ShopInfoPanel({
       </article>
     </HousePanel>
   )
-}
+})
 
 export default ShopInfoPanel

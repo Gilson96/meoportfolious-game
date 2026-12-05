@@ -54,7 +54,7 @@ export const usePhaserGameConfig = (
   const [shopId, setShopId] = useState<ShopTypes["id"] | null>(null)
   const [panel, setPanel] = useState<HousePanelTypes | null>(null)
   const [guidepost, setGuidepost] = useState<string | null>(null)
-  const [progress, setProgress] = useState(0)
+  const [percent, setPercent] = useState(0)
   const [ready, setReady] = useState(false)
   const [arcadeGame, setArcadeGame] = useState<ArcadeGameTypes | null>(null)
   const [checkout, setCheckout] = useState<"open" | "closed" | null>(null)
@@ -109,7 +109,8 @@ export const usePhaserGameConfig = (
       "close-shop-session": () => setShopId(null),
       "open-panel": setPanel,
       "open-guidepost": setGuidepost,
-      "load-progress": setProgress,
+      // Phaser reports progress per file; a whole percent only re-renders when the number shown changes
+      "load-progress": (value: number) => setPercent(Math.round(value * 100)),
       "scene-ready": () => setReady(true),
       "arcade-play": setArcadeGame,
       "checkout-open": () => setCheckout("open"),
@@ -162,7 +163,7 @@ export const usePhaserGameConfig = (
     shopId,
     panel,
     closePanel,
-    progress,
+    percent,
     ready,
     checkout,
     isError: sessionError || shopsError,
