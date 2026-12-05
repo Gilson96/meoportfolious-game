@@ -9,12 +9,6 @@
  */
 {
   "sections": {
-    "scene": {
-      "type": "home-scene",
-      "settings": {
-        "heading": "Cozy new arrivals!"
-      }
-    },
     "products": {
       "type": "home-products",
       "settings": {
@@ -23,7 +17,6 @@
     }
   },
   "order": [
-    "scene",
     "products"
   ]
 }
