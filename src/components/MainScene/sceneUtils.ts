@@ -29,15 +29,15 @@ export const setFrozen = (scene: Phaser.Scene, player: Player, frozen: boolean) 
 export const addStaticRect = (scene: Phaser.Scene, { x, y, width, height }: { x: number; y: number; width: number; height: number }, isSensor = false) =>
   scene.matter.add.rectangle(x + width / 2, y + height / 2, width, height, { isStatic: true, isSensor })
 
-type PromptMeta = { scale: number; keys: Record<string, string> }
-
-// what the world atlas says about its key prompts (Source/prompts.json in meoportfolious-assets)
-export const promptMeta = (scene: Phaser.Scene) => (scene.textures.get("world").customData as { prompts: PromptMeta }).prompts
+// what the world atlas says about its UI art: the scale prompts and balloons are shown at (they are
+// drawn bigger, for sharp text) and each prompt's key (Source/prompts.json in meoportfolious-assets)
+type UiMeta = { scale: number; promptKeys: Record<string, string> }
+export const uiMeta = (scene: Phaser.Scene) => (scene.textures.get("world").customData as { ui: UiMeta }).ui
 
 // "[ O ] Read the board": a sprite from the world atlas, placed right under what it points at
 export const addPrompt = (scene: Phaser.Scene, id: string, x = 0, y = 0) => {
   const name = `prompt-${id}`
-  return scene.add.sprite(x, y, "world", `${name}-0`).setName(name).setScale(promptMeta(scene).scale).setDepth(UI_DEPTH).setVisible(false)
+  return scene.add.sprite(x, y, "world", `${name}-0`).setName(name).setScale(uiMeta(scene).scale).setDepth(UI_DEPTH).setVisible(false)
 }
 
 // pops the prompt in (then its keycap keeps pressing), or hides it

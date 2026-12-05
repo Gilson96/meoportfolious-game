@@ -69,7 +69,7 @@ export default class SmoothPixelPipeline extends Phaser.Renderer.WebGL.Pipelines
     texture?: Texture, unit?: number
   ): boolean {
     const target = gameObject as (Phaser.GameObjects.GameObject & { scaleX?: number }) | null
-    // text, and art drawn at several times its size (the key prompts), suit plain linear sampling
+    // text, and art drawn at several times its size (key prompts, speech balloons), suit plain linear sampling
     const scale = Math.abs(target?.scaleX ?? 1)
     const zoom = !target || target.type === "Text" || scale < 1 ? 0 : target.scene.cameras.main.zoom * scale
     const width = texture?.width ?? 1

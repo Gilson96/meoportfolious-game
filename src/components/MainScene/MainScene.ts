@@ -2,14 +2,15 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
 import Shop from "../Entities/Shop"
-import SpeechBubble from "../Entities/SpeechBubble"
 import type { ItemTypes, ShopTypes, WorldLayoutTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
-import { addInfoBadge, addPrompt, asset, FADE_MS, setFrozen, setPromptShown, UI_DEPTH } from "./sceneUtils"
+import { addInfoBadge, addPrompt, asset, FADE_MS, setFrozen, setPromptShown, uiMeta, UI_DEPTH } from "./sceneUtils"
 
-const WELCOME_TEXT =
-  "Hey welcome to MeoPortfolious. This is my portfolio built with care and coffee, make yourself at home, wander around, peek inside the houses and have fun!"
 const WELCOME_DELAY_MS = 400
+// about as long as the old balloon took to type its text out and linger
+const WELCOME_SHOW_MS = 7000
+// from the player's position up to the tip of the balloon's tail
+const BALLOON_GAP = 34
 
 type ShopEntry = {
   shop: Shop
@@ -25,7 +26,6 @@ export default class MainScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
   player!: Player
   pet: Pet | null = null
-  welcome: SpeechBubble | null = null
   guideposts: Guidepost[] = []
   signPrompt!: Phaser.GameObjects.Sprite
   readingSign = false
@@ -182,17 +182,23 @@ export default class MainScene extends Phaser.Scene {
     updateWelcomedSessionId(gameSessionId)
 
     this.freezePlayer()
-    this.time.delayedCall(WELCOME_DELAY_MS, () => {
-      this.welcome = new SpeechBubble({
-        scene: this,
-        target: this.player,
-        text: WELCOME_TEXT,
-        depth: UI_DEPTH,
-        onClose: () => {
-          this.welcome = null
-          this.unfreezePlayer()
-        },
-      })
+    // the welcome balloon (speech-welcome in the world atlas); the player stays put while it shows
+    const { x, y } = this.player
+    const balloon = this.add
+      .image(x, y - BALLOON_GAP, "world", "speech-welcome")
+      .setScale(uiMeta(this).scale)
+      .setDepth(UI_DEPTH)
+      .setAlpha(0)
+    this.tweens.chain({
+      targets: balloon,
+      tweens: [
+        { alpha: 1, duration: 250, delay: WELCOME_DELAY_MS },
+        { alpha: 0, y: balloon.y - 8, duration: 300, delay: WELCOME_SHOW_MS },
+      ],
+      onComplete: () => {
+        balloon.destroy()
+        this.unfreezePlayer()
+      },
     })
   }
 
@@ -228,7 +234,6 @@ export default class MainScene extends Phaser.Scene {
   update() {
     this.player.update()
     if (this.registry.get("petAtHome") !== true) this.pet?.follow(this.player)
-    this.welcome?.follow()
 
     const sign = this.input.keyboard!.enabled ? this.nearestGuidepost() : undefined
     if (sign) this.signPrompt.setPosition(sign.x, sign.y)

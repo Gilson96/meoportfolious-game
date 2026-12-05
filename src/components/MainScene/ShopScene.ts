@@ -4,7 +4,7 @@ import type MainScene from "./MainScene"
 import Pet from "../Entities/Pet"
 import type { InteriorInteractionTypes, InteriorLayoutTypes, ItemTypes, ShopTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
-import { addInfoBadge, addPrompt, addStaticRect, asset, FADE_MS, promptMeta, setFrozen, setPromptShown, UI_DEPTH } from "./sceneUtils"
+import { addInfoBadge, addPrompt, addStaticRect, asset, FADE_MS, setFrozen, setPromptShown, uiMeta, UI_DEPTH } from "./sceneUtils"
 
 type State = "walking" | "panel" | "checkout" | "arcade" | "leaving"
 
@@ -186,7 +186,7 @@ export default class StoreScene extends Phaser.Scene {
 
   // the key on the active interaction's prompt: play a machine, open a panel or start checkout
   interact(event: KeyboardEvent) {
-    if (!this.active || this.state !== "walking" || event.key.toUpperCase() !== promptMeta(this).keys[this.active.hint]) return
+    if (!this.active || this.state !== "walking" || event.key.toUpperCase() !== uiMeta(this).promptKeys[this.active.hint]) return
     const { kind, game } = this.active
 
     if (kind === "play") {
