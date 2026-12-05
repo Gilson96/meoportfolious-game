@@ -52,6 +52,7 @@ export const usePhaserGameConfig = (
   const { shops, isError: shopsError } = useGetShop()
   const [shopId, setShopId] = useState<ShopTypes["id"] | null>(null)
   const [panel, setPanel] = useState<HousePanelTypes | null>(null)
+  const [guidepost, setGuidepost] = useState<string | null>(null)
   const [progress, setProgress] = useState(0)
   const [ready, setReady] = useState(false)
   const [arcadeGame, setArcadeGame] = useState<ArcadeGameTypes | null>(null)
@@ -75,7 +76,7 @@ export const usePhaserGameConfig = (
       physics: {
         default: "matter",
         matter: {
-          debug: true,
+          // debug: true,
           gravity: { x: 0, y: 0 },
         },
       },
@@ -110,6 +111,7 @@ export const usePhaserGameConfig = (
     game.events.on("open-shop-session", (id: ShopTypes["id"]) => setShopId(id))
     game.events.on("close-shop-session", () => setShopId(null))
     game.events.on("open-panel", (kind: HousePanelTypes) => setPanel(kind))
+    game.events.on("open-guidepost", (key: string) => setGuidepost(key))
     game.events.on("load-progress", setProgress)
     game.events.once("scene-ready", () => setReady(true))
     game.events.on("arcade-play", (name: ArcadeGameTypes) => setArcadeGame(name))
@@ -120,6 +122,7 @@ export const usePhaserGameConfig = (
       game.events.off("open-shop-session")
       game.events.off("close-shop-session")
       game.events.off("open-panel")
+      game.events.off("open-guidepost")
       game.events.off("load-progress")
       game.events.off("scene-ready")
       game.events.off("arcade-play")
@@ -140,12 +143,19 @@ export const usePhaserGameConfig = (
     gameRef.current?.events.emit("close-panel")
   }, [gameRef])
 
+  const closeGuidepost = useCallback(() => {
+    setGuidepost(null)
+    gameRef.current?.events.emit("close-guidepost")
+  }, [gameRef])
+
   const closeArcade = useCallback(() => {
     setArcadeGame(null)
     gameRef.current?.events.emit("close-arcade")
   }, [gameRef])
 
   return {
+    guidepost,
+    closeGuidepost,
     arcadeGame,
     closeArcade,
     shopId,
