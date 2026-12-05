@@ -3,6 +3,7 @@ import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
 import Resource from "../Entities/Resource"
 import Fisherman from "../Entities/Fisherman"
+import KeyPrompt from "../Entities/KeyPrompt"
 import Shop from "../Entities/Shop"
 import SpeechBubble from "../Entities/SpeechBubble"
 import type { ItemTypes, ShopTypes } from "../dataTypes"
@@ -18,7 +19,11 @@ const INFO_BOARDS: Record<string, { x: number; y: number }> = {
   pet_shop: { x: 21, y: 174 },
   clothes_shop: { x: 42, y: 162 },
 }
+// House pieces redrawn as standalone images (straight coffee table, armchair facing west)
+const FURNITURE = ["my-house-coffee-table-straight", "my-house-armchair-west"]
 const GUIDEPOST_REACH = 60
+// boards that should catch the player from further away than the default reach
+const GUIDEPOST_REACH_OVERRIDES: Record<string, number> = { pet_shop: 110 }
 const WELCOME_TEXT =
   "Hey welcome to MeoPortfolious. This is my portfolio built with care and coffee, make yourself at home, wander around, peek inside the houses and have fun!"
 const WELCOME_DELAY_MS = 400
@@ -26,7 +31,8 @@ const WELCOME_DELAY_MS = 400
 type ShopEntry = {
   shop: Shop
   data: ShopTypes
-  prompt: Phaser.GameObjects.Text
+  // shops with an info board are entered from its panel instead, so they have no prompt
+  prompt: KeyPrompt | null
   touched: boolean
 }
 
@@ -37,7 +43,7 @@ export default class MainScene extends Phaser.Scene {
   pet: Pet | null = null
   welcome: SpeechBubble | null = null
   guideposts: { x: number; y: number; shopKey: string }[] = []
-  signPrompt!: Phaser.GameObjects.Text
+  signPrompt!: KeyPrompt
   readingSign = false
   player2!: Player
   shops: ShopEntry[] = []
@@ -60,6 +66,9 @@ export default class MainScene extends Phaser.Scene {
     Object.keys(INFO_BOARDS).forEach((key) =>
       this.load.image(`board-${key}`, `${import.meta.env.BASE_URL}boards/${key}.png`)
     )
+    FURNITURE.forEach((key) =>
+      this.load.image(key, `${import.meta.env.BASE_URL}furniture/${key}.png`)
+    )
     this.load.image("info-badge", `${import.meta.env.BASE_URL}boards/info-badge.png`)
     this.load.image("concrete_grass", `${import.meta.env.VITE_ASSETS_URL}/Tiles/concrete_grass.png`)
     this.load.tilemapTiledJSON("map", `${import.meta.env.VITE_ASSETS_URL}/Map/map.tmj`)
@@ -71,6 +80,9 @@ export default class MainScene extends Phaser.Scene {
     this.map = map
     const concrete = map.addTilesetImage("concrete_grass", "concrete_grass")
     map.createLayer("Base", concrete!, 0, 0)
+
+    // solid walls just outside the map, so the player can never leave it
+    this.matter.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels, 64, true, true, true, true)
 
     // player
     this.player = new Player({
@@ -99,16 +111,11 @@ export default class MainScene extends Phaser.Scene {
         y: shopData.position.y,
         shop: shopData,
       })
-      const prompt = this.add
-        .text(shop.anchor.x, shop.anchor.y + 20, "Press E to enter shop", {
-          fontSize: "12px",
-          color: "#ffffff",
-          backgroundColor: "#000000aa",
-          padding: { x: 6, y: 4 },
-        })
-        .setOrigin(0.5)
-        .setDepth(UI_DEPTH)
-        .setVisible(false)
+      const prompt = INFO_BOARDS[shopData.sprite_key]
+        ? null
+        : new KeyPrompt(this, "E", shopData.sprite_key === "my_house" ? "Enter house" : "Enter shop")
+            .place(shop.anchor.x, shop.anchor.y + 8)
+            .setDepth(UI_DEPTH)
       return { shop, data: shopData, prompt, touched: false }
     })
 
@@ -137,24 +144,15 @@ export default class MainScene extends Phaser.Scene {
         })
         return { x, y, shopKey: data.sprite_key }
       })
-    this.signPrompt = this.add
-      .text(0, 0, "Press O to read the board", {
-        fontSize: "12px",
-        color: "#ffffff",
-        backgroundColor: "#000000aa",
-        padding: { x: 6, y: 4 },
-      })
-      .setOrigin(0.5)
-      .setDepth(UI_DEPTH)
-      .setVisible(false)
+    this.signPrompt = new KeyPrompt(this, "O", "Read the board").setDepth(UI_DEPTH)
 
     // resources
     this.resources = resourcesData.map(
       (resource) => new Resource({ scene: this, resource })
     )
 
-    // old man fishing on the lake's dock (decorative, not interactable)
-    new Fisherman(this, 880, 510)
+    // old man fishing from a boat in the middle of the lake (decorative, not interactable)
+    new Fisherman(this, 800, 500)
 
     // set bounds to camera and follows the sprite
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
@@ -172,7 +170,7 @@ export default class MainScene extends Phaser.Scene {
         objectB: entry.shop,
         callback: () => {
           entry.touched = true
-          entry.prompt.setVisible(true)
+          entry.prompt?.setShown(true)
         },
       })
 
@@ -181,13 +179,12 @@ export default class MainScene extends Phaser.Scene {
         objectB: entry.shop,
         callback: () => {
           entry.touched = false
-          entry.prompt.setVisible(false)
+          entry.prompt?.setShown(false)
         },
       })
     })
 
-    const enterShop = () => {
-      const entry = this.shops.find((s) => s.touched)
+    const enterShop = (entry: ShopEntry | undefined) => {
       if (!entry || !shopInteriors[entry.data.sprite_key]) return
 
       this.freezePlayer()
@@ -197,8 +194,15 @@ export default class MainScene extends Phaser.Scene {
         this.scene.launch("StoreScene", { shop: entry.data })
       })
     }
+    // E enters the shops that have a prompt; the ones with an info board are entered from its panel
+    const enterTouchedShop = () => enterShop(this.shops.find((s) => s.touched && s.prompt))
+    const enterFromPanel = (shopKey: string) => {
+      this.readingSign = false
+      enterShop(this.shops.find((s) => s.data.sprite_key === shopKey))
+    }
 
-    this.input.keyboard!.on("keydown-E", enterShop)
+    this.input.keyboard!.on("keydown-E", enterTouchedShop)
+    this.game.events.on("enter-shop", enterFromPanel)
 
     const readSign = () => {
       const sign = this.nearestGuidepost()
@@ -219,6 +223,10 @@ export default class MainScene extends Phaser.Scene {
     this.events.on("wake", () => {
       this.cameras.main.fadeIn(250)
       this.unfreezePlayer()
+      // a pet left at home in My House stays there; one called back rejoins the player
+      const petAtHome = this.registry.get("petAtHome") === true
+      this.pet?.setVisible(!petAtHome)
+      if (!petAtHome) this.pet?.setPosition(this.player.x + 30, this.player.y)
     })
 
     this.game.events.on("pet-purchased", this.loadPet, this)
@@ -229,7 +237,8 @@ export default class MainScene extends Phaser.Scene {
     this.events.once("shutdown", () => {
       this.game.events.off("pet-purchased", this.loadPet, this)
       this.game.events.off("pet-loaded", this.addPet, this)
-      this.input.keyboard!.off("keydown-E", enterShop)
+      this.input.keyboard!.off("keydown-E", enterTouchedShop)
+      this.game.events.off("enter-shop", enterFromPanel)
       this.input.keyboard!.off("keydown-O", readSign)
       this.game.events.off("close-guidepost", closeSign)
     })
@@ -249,7 +258,8 @@ export default class MainScene extends Phaser.Scene {
   nearestGuidepost() {
     const { x, y } = this.player
     return this.guideposts.find(
-      (sign) => Phaser.Math.Distance.Between(x, y, sign.x, sign.y) < GUIDEPOST_REACH
+      (sign) => Phaser.Math.Distance.Between(x, y, sign.x, sign.y) <
+        (GUIDEPOST_REACH_OVERRIDES[sign.shopKey] ?? GUIDEPOST_REACH)
     )
   }
 
@@ -284,6 +294,8 @@ export default class MainScene extends Phaser.Scene {
   }
 
   addPet(pet: ItemTypes) {
+    this.pet?.destroy()
+    this.registry.set("petAtHome", false)
     this.pet = new Pet(this, this.player.x + 30, this.player.y, pet.sprite_key)
   }
 
@@ -292,13 +304,13 @@ export default class MainScene extends Phaser.Scene {
     this.input.keyboard!.enabled = false
     this.input.keyboard!.disableGlobalCapture()
     this.player.setVelocity(0, 0)
-    this.shops.forEach((entry) => entry.prompt.setVisible(false))
+    this.shops.forEach((entry) => entry.prompt?.setShown(false))
   }
 
   unfreezePlayer() {
     this.input.keyboard!.enabled = true
     this.input.keyboard!.enableGlobalCapture()
-    this.shops.forEach((entry) => entry.prompt.setVisible(entry.touched))
+    this.shops.forEach((entry) => entry.prompt?.setShown(entry.touched))
   }
 
   fitCameraToScreen() {
@@ -312,11 +324,11 @@ export default class MainScene extends Phaser.Scene {
 
   update() {
     this.player.update()
-    this.pet?.follow(this.player)
+    if (this.registry.get("petAtHome") !== true) this.pet?.follow(this.player)
     this.welcome?.follow()
 
     const sign = this.input.keyboard!.enabled ? this.nearestGuidepost() : undefined
-    this.signPrompt.setVisible(!!sign)
-    if (sign) this.signPrompt.setPosition(sign.x, sign.y + 14)
+    if (sign) this.signPrompt.showAt(sign.x, sign.y)
+    else this.signPrompt.hide()
   }
 }
