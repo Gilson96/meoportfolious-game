@@ -9,13 +9,22 @@
 
 {%- liquid
   assign card_alt = product.featured_image.alt | default: product.title
+  assign preview_slug = product.title | handleize | replace: '-', '_'
+  assign preview_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: preview_slug | append: '.png'
 -%}
 
 <li class="product-card">
   <a class="product-card__image-wrap" href="{{ product.url }}">
-    {% if product.featured_image %}
-      {{ product.featured_image | image_url: width: 300 | image_tag: class: 'product-card__image', loading: 'lazy', alt: card_alt }}
-    {% endif %}
+    {%- comment -%} High-res preview from the assets repo, named after the product title; falls back to the Shopify image. {%- endcomment -%}
+    <img
+      class="product-card__image"
+      src="{{ preview_url }}"
+      alt="{{ card_alt | escape }}"
+      width="128"
+      height="128"
+      loading="lazy"
+      {% if product.featured_image %}onerror="this.onerror=null;this.src='{{ product.featured_image | image_url: width: 300 }}'"{% endif %}
+    >
   </a>
   <a class="product-card__title" href="{{ product.url }}">{{ product.title | escape }}</a>
   <div class="product-card__footer">
