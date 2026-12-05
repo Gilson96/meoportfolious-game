@@ -4,6 +4,7 @@ import { usePhaserGameConfig, useSaveGameSession, useShopSession } from './compo
 import { Loading, PixelSpinner } from './components/Loading/Loading'
 import { useSessionId } from './components/Hooks/store'
 import { AboutPanel } from './components/House/AboutPanel'
+import { ShopInfoPanel } from './components/House/ShopInfoPanel'
 import { CreditsHud } from './components/House/CreditsHud'
 import { GameSessionEvents } from './components/Hooks/useEcho'
 import { ArcadeOverlay } from './components/House/ArcadeOverlay'
@@ -11,7 +12,7 @@ import { ArcadeOverlay } from './components/House/ArcadeOverlay'
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
-  const { shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
+  const { guidepost, closeGuidepost, shopId, panel, closePanel, progress, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)
@@ -46,6 +47,7 @@ export function App() {
         />
       )}
       {panel === 'about' && <AboutPanel onClose={closePanel} />}
+      {guidepost && <ShopInfoPanel shopKey={guidepost} onClose={closeGuidepost} />}
     </div>
   )
 }
