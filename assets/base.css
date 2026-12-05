@@ -1,10 +1,10 @@
 :root {
   --wood-dark: #3b2414;
   --wood: #5a3a1e;
-  --wood-mid: #8a5a2c;
-  --floor: #7a4a28;
-  --parchment: #f3e4bf;
-  --parchment-dark: #e1c88e;
+  --wood-mid: #e3c490;
+  --floor: #f7efdc;
+  --parchment: #fffaf0;
+  --parchment-dark: #f0dcb0;
   --gold: #ffd45c;
   --green: #3f9e4a;
   --green-dark: #1d5c28;
@@ -25,7 +25,7 @@
 body {
   margin: 0;
   background: var(--floor);
-  color: var(--parchment);
+  color: var(--wood-dark);
   font-family: var(--pixel-font);
   font-size: 1rem;
   line-height: 1.6;
@@ -39,7 +39,7 @@ img {
 }
 
 a {
-  color: var(--gold);
+  color: var(--green-dark);
 }
 
 h1,
@@ -50,8 +50,8 @@ h3 {
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: 0.01em;
-  color: var(--gold);
-  text-shadow: 0 2px 0 var(--wood-dark);
+  color: var(--wood);
+  text-shadow: none;
 }
 
 .page-width {
@@ -106,7 +106,7 @@ h3 {
 .pixel-input {
   width: 100%;
   padding: 10px;
-  background: #fff8e6;
+  background: #fff;
   border: 2px solid var(--wood-mid);
   border-radius: 10px;
   font-family: var(--pixel-font);
@@ -115,8 +115,8 @@ h3 {
 }
 
 .site-header {
-  background: var(--wood);
-  border-bottom: 4px solid var(--wood-dark);
+  background: #e9b877;
+  border-bottom: 3px solid #d39a58;
 }
 
 .site-header__inner {
@@ -133,13 +133,19 @@ h3 {
   align-items: center;
   gap: 8px;
   text-decoration: none;
-    color: var(--gold);
+    color: var(--wood-dark);
+}
+
+.site-header__logo {
+  font-family: var(--heading-font);
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
 .site-header__logo-icon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 44px;
+  height: 44px;
 }
 
 .site-header__links {
@@ -153,7 +159,7 @@ h3 {
 
 .site-header__link {
   text-decoration: none;
-    color: var(--gold);
+    color: var(--wood-dark);
 }
 
 .site-header__link:hover,
@@ -166,7 +172,7 @@ h3 {
   align-items: center;
   gap: 8px;
   text-decoration: none;
-    color: var(--gold);
+    color: var(--wood-dark);
 }
 
 .site-header__cart-count {
@@ -178,8 +184,9 @@ h3 {
 .site-footer {
   margin-top: 48px;
   padding-block: var(--gutter);
-  background: var(--wood);
-  border-top: 4px solid var(--wood-dark);
+  background: #e9b877;
+  border-top: 3px solid #d39a58;
+  color: var(--wood-dark);
   font-size: 0.9rem;
   text-align: center;
 }
@@ -210,6 +217,8 @@ h3 {
 }
 
 .scene__heading {
+  color: var(--gold);
+  text-shadow: 0 2px 0 var(--wood-dark);
   position: absolute;
   inset-inline: 0;
   top: calc(30 * var(--u));
