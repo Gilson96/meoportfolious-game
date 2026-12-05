@@ -1,3 +1,4 @@
+import type { LoadingPhaseTypes, LoadingPropsTypes } from "../dataTypes"
 import { asset } from "../MainScene/sceneUtils"
 import { memo, useEffect, useState } from "react"
 
@@ -5,24 +6,14 @@ const WELCOME_HOLD_MS = 700
 const MIN_LOADING_MS = 600
 const FADE_OUT_MS = 600
 
-type Phase = "welcome" | "loading"
-
-type LoadingProps = {
-  intro: boolean
-  percent: number
-  ready: boolean
-  error?: boolean
-  onDone: () => void
-}
-
 export const Loading = memo(function Loading({
   intro,
   percent: loaded,
   ready,
   error = false,
   onDone,
-}: LoadingProps) {
-  const [phase, setPhase] = useState<Phase>(intro ? "welcome" : "loading")
+}: LoadingPropsTypes) {
+  const [phase, setPhase] = useState<LoadingPhaseTypes>(intro ? "welcome" : "loading")
   const [risen, setRisen] = useState(
     () =>
       !intro || window.matchMedia("(prefers-reduced-motion: reduce)").matches

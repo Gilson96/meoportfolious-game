@@ -2,7 +2,7 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
 import Shop from "../Entities/Shop"
-import type { ItemTypes, ShopTypes, WorldLayoutTypes } from "../dataTypes"
+import type { GuidepostTypes, ItemTypes, ShopEntryTypes, ShopTypes, WorldAtlasDataTypes, WorldLayoutTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
 import { addInfoBadge, addPrompt, asset, FADE_MS, setFrozen, setPromptShown, uiMeta, UI_DEPTH } from "./sceneUtils"
 
@@ -10,23 +10,14 @@ const WELCOME_DELAY_MS = 400
 const WELCOME_SHOW_MS = 7000
 const BALLOON_GAP = 34
 
-type ShopEntry = {
-  shop: Shop
-  data: ShopTypes
-  prompt: Phaser.GameObjects.Sprite | null
-  touched: boolean
-}
-
-type Guidepost = { x: number; y: number; reach: number; shopKey: string }
-
 export default class MainScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
   player!: Player
   pet: Pet | null = null
-  guideposts: Guidepost[] = []
+  guideposts: GuidepostTypes[] = []
   signPrompt!: Phaser.GameObjects.Sprite
   readingSign = false
-  shops: ShopEntry[] = []
+  shops: ShopEntryTypes[] = []
   mapSize = { width: 0, height: 0 }
 
   constructor() {
@@ -45,7 +36,7 @@ export default class MainScene extends Phaser.Scene {
 
   create() {
     const layout: WorldLayoutTypes = this.cache.json.get("world-layout")
-    this.anims.fromJSON((this.textures.get("world").customData as { anims: Phaser.Types.Animations.JSONAnimations }).anims)
+    this.anims.fromJSON((this.textures.get("world").customData as WorldAtlasDataTypes).anims)
 
     const ground = this.add.image(0, 0, "ground").setOrigin(0).setDepth(-1)
     const { width, height } = (this.mapSize = { width: ground.width, height: ground.height })
@@ -58,7 +49,7 @@ export default class MainScene extends Phaser.Scene {
       const config = layout.shops[data.sprite_key] ?? {}
       const shop = new Shop(this, data, config)
       const prompt = config.prompt ? addPrompt(this, config.prompt, shop.anchor.x, shop.anchor.y + 8) : null
-      const entry: ShopEntry = { shop, data, prompt, touched: false }
+      const entry: ShopEntryTypes = { shop, data, prompt, touched: false }
       const touch = (touched: boolean) => () => {
         entry.touched = touched
         setPromptShown(entry.prompt, touched)
@@ -94,7 +85,7 @@ export default class MainScene extends Phaser.Scene {
     this.fitCameraToScreen()
     this.scale.on("resize", this.fitCameraToScreen, this)
 
-    const enterShop = (entry: ShopEntry | undefined) => {
+    const enterShop = (entry: ShopEntryTypes | undefined) => {
       if (!entry || !this.cache.json.get("interiors")[entry.data.sprite_key]) return
       this.freezePlayer()
       this.cameras.main.fadeOut(FADE_MS)

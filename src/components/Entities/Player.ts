@@ -1,4 +1,4 @@
-import type { ItemTypes } from "../dataTypes"
+import type { ItemTypes, WalkKeysTypes } from "../dataTypes"
 
 export const WALK_DIRECTIONS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 
@@ -16,7 +16,7 @@ const createWalkAnimations = (scene: Phaser.Scene, textureKey: string) => {
 }
 
 export default class Player extends Phaser.Physics.Matter.Sprite {
-  inputKeys: Record<"up" | "down" | "left" | "right", Phaser.Input.Keyboard.Key>
+  inputKeys: WalkKeysTypes
   playerCollider: MatterJS.BodyType
   facing = "south"
   protected speed = 2.5
@@ -31,7 +31,7 @@ export default class Player extends Phaser.Physics.Matter.Sprite {
     this.setFixedRotation()
 
     const { W, S, A, D } = Phaser.Input.Keyboard.KeyCodes
-    this.inputKeys = scene.input.keyboard!.addKeys({ up: W, down: S, left: A, right: D }) as Player["inputKeys"]
+    this.inputKeys = scene.input.keyboard!.addKeys({ up: W, down: S, left: A, right: D }) as WalkKeysTypes
   }
 
   static preload(scene: Phaser.Scene) {

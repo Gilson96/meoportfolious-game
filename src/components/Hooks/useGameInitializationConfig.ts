@@ -9,7 +9,7 @@ import MainScene from "../MainScene/MainScene"
 import { PhaserMatterCollisionPlugin } from "phaser-matter-collision-plugin"
 import { useGetGameSession, useGetShop } from "./useGetQueries"
 import { useGameSession, useSessionId } from "./store"
-import type { ArcadeGameTypes, HousePanelTypes, ShopTypes } from "../dataTypes"
+import type { ArcadeGameTypes, GameEventHandlersTypes, HousePanelTypes, ShopTypes } from "../dataTypes"
 import StoreScene from "../MainScene/ShopScene"
 import SmoothPixelPipeline from "../MainScene/SmoothPixelPipeline"
 
@@ -99,7 +99,7 @@ export const usePhaserGameConfig = (
       },
     })
     gameRef.current = game
-    const handlers: Record<string, (...args: never[]) => void> = {
+    const handlers: GameEventHandlersTypes = {
       "open-shop-session": setShopId,
       "close-shop-session": () => setShopId(null),
       "open-panel": setPanel,

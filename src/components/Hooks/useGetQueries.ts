@@ -2,7 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 import type {
   AboutMeTypes,
-  ShopInfoTypes,
+  ShopInfoMapTypes,
   GameSessionInventoryTypes,
   GameSessionTypes,
   ShopRowTypes,
@@ -61,6 +61,6 @@ export const aboutMeQuery = queryOptions({
 
 export const shopInfoQuery = queryOptions({
   queryKey: ["shopInfo"],
-  queryFn: () => instance.get<Record<string, ShopInfoTypes>>("/shop-info").then((res) => res.data),
+  queryFn: () => instance.get<ShopInfoMapTypes>("/shop-info").then((res) => res.data),
   staleTime: Infinity,
 })

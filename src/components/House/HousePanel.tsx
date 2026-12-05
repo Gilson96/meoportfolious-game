@@ -1,19 +1,13 @@
-import { useEffect, type ReactNode } from "react"
+import type { HousePanelPropsTypes } from "../dataTypes"
+import { useEffect } from "react"
 import { X } from "lucide-react"
-
-type HousePanelProps = {
-  title: string
-  onClose: () => void
-  children: ReactNode
-  size?: "md" | "lg"
-}
 
 export function HousePanel({
   title,
   onClose,
   children,
   size = "md",
-}: HousePanelProps) {
+}: HousePanelPropsTypes) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose()

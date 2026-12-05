@@ -1,3 +1,4 @@
+import type { PipelineTextureTypes, ScaledGameObjectTypes } from "../dataTypes"
 import * as Phaser from "phaser"
 
 const FRAG = `
@@ -41,8 +42,6 @@ void main ()
 }
 `
 
-type Texture = Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper
-
 export default class SmoothPixelPipeline extends Phaser.Renderer.WebGL.Pipelines.SinglePipeline {
   static readonly KEY = "SmoothPixel"
 
@@ -59,9 +58,9 @@ export default class SmoothPixelPipeline extends Phaser.Renderer.WebGL.Pipelines
     x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
     u0: number, v0: number, u1: number, v1: number,
     tintTL: number, tintTR: number, tintBL: number, tintBR: number, tintEffect: number | boolean,
-    texture?: Texture, unit?: number
+    texture?: PipelineTextureTypes, unit?: number
   ): boolean {
-    const target = gameObject as (Phaser.GameObjects.GameObject & { scaleX?: number }) | null
+    const target = gameObject as ScaledGameObjectTypes | null
     const scale = Math.abs(target?.scaleX ?? 1)
     const zoom = !target || target.type === "Text" || scale < 1 ? 0 : target.scene.cameras.main.zoom * scale
     const width = texture?.width ?? 1

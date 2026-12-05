@@ -1,3 +1,4 @@
+import type { RectTypes, WorldAtlasDataTypes } from "../dataTypes"
 import type Player from "../Entities/Player"
 
 export const asset = (path: string) => `${import.meta.env.VITE_ASSETS_URL}/${path}?v=${__BUILD_ID__}`
@@ -21,11 +22,10 @@ export const setFrozen = (scene: Phaser.Scene, player: Player, frozen: boolean) 
   keyboard.enabled = !frozen
 }
 
-export const addStaticRect = (scene: Phaser.Scene, { x, y, width, height }: { x: number; y: number; width: number; height: number }, isSensor = false) =>
+export const addStaticRect = (scene: Phaser.Scene, { x, y, width, height }: RectTypes, isSensor = false) =>
   scene.matter.add.rectangle(x + width / 2, y + height / 2, width, height, { isStatic: true, isSensor })
 
-type UiMeta = { scale: number; promptKeys: Record<string, string> }
-export const uiMeta = (scene: Phaser.Scene) => (scene.textures.get("world").customData as { ui: UiMeta }).ui
+export const uiMeta = (scene: Phaser.Scene) => (scene.textures.get("world").customData as WorldAtlasDataTypes).ui
 
 export const addPrompt = (scene: Phaser.Scene, id: string, x = 0, y = 0) => {
   const name = `prompt-${id}`

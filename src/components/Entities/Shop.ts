@@ -1,7 +1,7 @@
-import type { ShopLayoutTypes, ShopTypes } from "../dataTypes"
+import type { PointTypes, ShopLayoutTypes, ShopTypes } from "../dataTypes"
 
 export default class Shop extends Phaser.Physics.Matter.Sprite {
-  anchor: { x: number; y: number }
+  anchor: PointTypes
 
   constructor(scene: Phaser.Scene, data: ShopTypes, { offsetY = 0, door, wings }: ShopLayoutTypes) {
     const x = data.position.x

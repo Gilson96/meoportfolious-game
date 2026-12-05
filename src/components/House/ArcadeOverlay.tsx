@@ -1,3 +1,4 @@
+import type { ArcadeOverlayPropsTypes } from "../dataTypes"
 import { memo, useEffect } from 'react'
 import type { ArcadeGameTypes } from '../dataTypes'
 
@@ -17,7 +18,7 @@ function resolveGamesOrigin(): string {
 
 const GAMES_ORIGIN = resolveGamesOrigin()
 
-export const ArcadeOverlay = memo(function ArcadeOverlay({ game, onClose }: { game: ArcadeGameTypes; onClose: () => void }) {
+export const ArcadeOverlay = memo(function ArcadeOverlay({ game, onClose }: ArcadeOverlayPropsTypes) {
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
       if (event.origin === GAMES_ORIGIN && event.data?.type === 'close-arcade') onClose()

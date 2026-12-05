@@ -2,11 +2,9 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import type MainScene from "./MainScene"
 import Pet from "../Entities/Pet"
-import type { InteriorInteractionTypes, InteriorLayoutTypes, ItemTypes, ShopTypes } from "../dataTypes"
+import type { InteriorInteractionTypes, InteriorLayoutTypes, ItemTypes, ShopSceneDataTypes, ShopSceneStateTypes, ShopTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
 import { addInfoBadge, addPrompt, addStaticRect, asset, FADE_MS, setFrozen, setPromptShown, uiMeta, UI_DEPTH } from "./sceneUtils"
-
-type State = "walking" | "panel" | "checkout" | "arcade" | "leaving"
 
 export default class StoreScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
@@ -21,14 +19,14 @@ export default class StoreScene extends Phaser.Scene {
   message!: Phaser.GameObjects.Text
   keyPrompts = new Map<InteriorInteractionTypes, Phaser.GameObjects.Sprite>()
   active: InteriorInteractionTypes | null = null
-  state: State = "walking"
+  state: ShopSceneStateTypes = "walking"
   checkoutPopup: Window | null = null
 
   constructor() {
     super("StoreScene")
   }
 
-  init({ shop }: { shop: ShopTypes }) {
+  init({ shop }: ShopSceneDataTypes) {
     this.shop = shop
     this.layout = this.cache.json.get("interiors")[shop.sprite_key]
     this.texture = `interior-${shop.sprite_key}`
@@ -205,13 +203,13 @@ export default class StoreScene extends Phaser.Scene {
     this.game.events.emit("checkout-open")
   }
 
-  pause(state: State) {
+  pause(state: ShopSceneStateTypes) {
     this.state = state
     setFrozen(this, this.player, true)
     this.hidePrompts()
   }
 
-  resume(from: State) {
+  resume(from: ShopSceneStateTypes) {
     if (this.state !== from) return
     this.state = "walking"
     setFrozen(this, this.player, false)

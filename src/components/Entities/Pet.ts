@@ -1,3 +1,4 @@
+import type { FollowTargetTypes } from "../dataTypes"
 import Player, { WALK_DIRECTIONS } from './Player'
 
 const START_DISTANCE = 44
@@ -25,7 +26,7 @@ export default class Pet extends Player {
         return off > Math.PI / 8 + FACING_MARGIN ? super.pickFacing(angle) : this.facing
     }
 
-    follow(target: Phaser.GameObjects.Components.Transform & Phaser.GameObjects.Components.Depth) {
+    follow(target: FollowTargetTypes) {
         const distance = Phaser.Math.Distance.Between(this.x, this.y, target.x, target.y)
         this.moving = this.moving ? distance > STOP_DISTANCE : distance > START_DISTANCE
         const direction = new Phaser.Math.Vector2(target.x - this.x, target.y - this.y)

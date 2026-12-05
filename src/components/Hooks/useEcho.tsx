@@ -2,23 +2,17 @@ import { memo, useEffect } from "react"
 import { useEchoPublic } from "@laravel/echo-react"
 import { useGameSession, useSessionId } from "./store"
 import { useGetShop } from "./useGetQueries"
-import type { GameSessionInventoryTypes, ItemTypes } from "../dataTypes"
+import type { GameSessionEventsPropsTypes, GameSessionInventoryTypes, ItemPurchasedMessageTypes } from "../dataTypes"
 
 const SHOP_ORIGIN = `https://${import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || "b1rjj1-wi.myshopify.com"}`
 
-type ItemPurchasedMessage = {
-    type: "item-purchased"
-    credits: number
-    purchased: string[]
-}
-
-const isItemPurchased = (data: unknown): data is ItemPurchasedMessage =>
+const isItemPurchased = (data: unknown): data is ItemPurchasedMessageTypes =>
     typeof data === "object" &&
     data !== null &&
-    (data as ItemPurchasedMessage).type === "item-purchased" &&
-    typeof (data as ItemPurchasedMessage).credits === "number"
+    (data as ItemPurchasedMessageTypes).type === "item-purchased" &&
+    typeof (data as ItemPurchasedMessageTypes).credits === "number"
 
-export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onPet }: { onUpdate: () => void, onPet: (pet: ItemTypes) => void }) {
+export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onPet }: GameSessionEventsPropsTypes) {
     const { shops } = useGetShop()
     const gameSessionId = useSessionId((state) => state.gameSessionId)
     const updateEquipped_item_slug = useGameSession((state) => state.updateEquipped_item_slug)

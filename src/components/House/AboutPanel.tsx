@@ -1,3 +1,4 @@
+import type { AboutPanelPropsTypes } from "../dataTypes"
 import { useQuery } from "@tanstack/react-query"
 import { Download } from "lucide-react"
 import { memo } from "react"
@@ -8,7 +9,7 @@ import { SkillIcon } from "./SkillIcon"
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
 
-export const AboutPanel = memo(function AboutPanel({ onClose }: { onClose: () => void }) {
+export const AboutPanel = memo(function AboutPanel({ onClose }: AboutPanelPropsTypes) {
   const { data: aboutMe } = useQuery(aboutMeQuery)
   if (!aboutMe) return null
   const { name, role, about, skills, cv_url: cvUrl } = aboutMe

@@ -1,3 +1,4 @@
+import type { ShopInfoPanelPropsTypes } from "../dataTypes"
 import { useQuery } from "@tanstack/react-query"
 import { DoorOpen } from "lucide-react"
 import { memo, useEffect } from "react"
@@ -12,11 +13,7 @@ export const ShopInfoPanel = memo(function ShopInfoPanel({
   shopKey,
   onClose,
   onEnter,
-}: {
-  shopKey: string
-  onClose: () => void
-  onEnter: (shopKey: string) => void
-}) {
+}: ShopInfoPanelPropsTypes) {
   const { data: shopInfo } = useQuery(shopInfoQuery)
   const info = shopInfo?.[shopKey]
 
