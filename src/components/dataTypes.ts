@@ -82,15 +82,9 @@ export type ResourceTypes = PointTypes & {
   colliderOffsetY?: number
   // ground decoration: no collider, always drawn under the player
   ground?: boolean
-}
-
-export type AnimationTypes = {
-  frames: number
-  frameRate: number
-  // loops forever, or plays once and then rests on its first frame for a random time (ms)
-  loop?: boolean
-  rest?: [number, number]
-  glow?: boolean
+  // drawn at this depth instead of its y (a lamp's glow sits just over its lamp)
+  depth?: number
+  blend?: "add"
 }
 
 // a shop's extras, relative to its centre (its backend position)
@@ -108,7 +102,6 @@ export type ShopLayoutTypes = {
 export type WorldLayoutTypes = {
   spawn: PointTypes
   shops: Record<string, ShopLayoutTypes>
-  animations: Record<string, AnimationTypes>
   resources: ResourceTypes[]
 }
 

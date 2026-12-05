@@ -1,7 +1,6 @@
 import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
-import addResource from "../Entities/Resource"
 import Shop from "../Entities/Shop"
 import SpeechBubble from "../Entities/SpeechBubble"
 import type { ItemTypes, ShopTypes, WorldLayoutTypes } from "../dataTypes"
@@ -50,6 +49,8 @@ export default class MainScene extends Phaser.Scene {
 
   create() {
     const layout: WorldLayoutTypes = this.cache.json.get("world-layout")
+    // every animation (trees, flowers, the fisherman, key prompts...) is defined in the world atlas
+    this.anims.fromJSON((this.textures.get("world").customData as { anims: Phaser.Types.Animations.JSONAnimations }).anims)
 
     // the ground is Map/map.tmj's tiles baked into one image (one quad instead of one per tile)
     const ground = this.add.image(0, 0, "ground").setOrigin(0).setDepth(-1)
@@ -87,7 +88,16 @@ export default class MainScene extends Phaser.Scene {
     })
     this.signPrompt = addPrompt(this, "read-board")
 
-    layout.resources.forEach((resource) => addResource(this, resource, layout.animations[resource.frame]))
+    // map decorations: a sprite each (its pivot is the frame's), plus a static body when solid. An
+    // animated one starts at a random point, so neighbours never move in lockstep.
+    layout.resources.forEach(({ frame, x, y, radius, collider, colliderOffsetY = 0, ground, depth, blend }) => {
+      const anim = this.anims.get(frame)
+      const sprite = this.add.sprite(x, y, "world", anim ? `${frame}-0` : frame).setDepth(depth ?? (ground ? 0 : y))
+      if (blend === "add") sprite.setBlendMode(Phaser.BlendModes.ADD)
+      if (anim) sprite.play({ key: frame, startFrame: Phaser.Math.Between(0, anim.frames.length - 1), delay: Phaser.Math.Between(0, anim.repeatDelay) })
+      if (collider) this.matter.add.rectangle(x, y - colliderOffsetY, collider.width, collider.height, { isStatic: true })
+      else if (radius) this.matter.add.circle(x, y - colliderOffsetY, radius, { isStatic: true })
+    })
 
     this.cameras.main.setBounds(0, 0, width, height)
     this.cameras.main.startFollow(this.player, true)
