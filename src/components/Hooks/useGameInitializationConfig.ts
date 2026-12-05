@@ -9,7 +9,7 @@ import MainScene from "../MainScene/MainScene"
 import { PhaserMatterCollisionPlugin } from "phaser-matter-collision-plugin"
 import { useGetGameSession, useGetShop } from "./useGetQueries"
 import { useGameSession, useSessionId } from "./store"
-import type { ArcadeGameTypes, GameEventHandlersTypes, HousePanelTypes, ShopTypes } from "../dataTypes"
+import type { ArcadeGameTypes, CheckoutStateTypes, GameEventHandlersTypes, HousePanelTypes, ShopTypes } from "../dataTypes"
 import StoreScene from "../MainScene/ShopScene"
 import SmoothPixelPipeline from "../MainScene/SmoothPixelPipeline"
 
@@ -57,7 +57,7 @@ export const usePhaserGameConfig = (
   const [percent, setPercent] = useState(0)
   const [ready, setReady] = useState(false)
   const [arcadeGame, setArcadeGame] = useState<ArcadeGameTypes | null>(null)
-  const [checkout, setCheckout] = useState<"open" | "closed" | null>(null)
+  const [checkout, setCheckout] = useState<CheckoutStateTypes | null>(null)
   const hasSession = !!gameSession
   const hasShops = !!shops
 
@@ -108,6 +108,7 @@ export const usePhaserGameConfig = (
       "scene-ready": () => setReady(true),
       "arcade-play": setArcadeGame,
       "checkout-open": () => setCheckout("open"),
+      "checkout-receiving": () => setCheckout("receiving"),
       "checkout-closed": () => setCheckout("closed"),
     }
     Object.entries(handlers).forEach(([event, handler]) => game.events.on(event, handler))

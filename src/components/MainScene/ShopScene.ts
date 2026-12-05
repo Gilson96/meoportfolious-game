@@ -6,6 +6,10 @@ import type { InteriorInteractionTypes, InteriorLayoutTypes, ItemTypes, ShopScen
 import { useSessionId } from "../Hooks/store"
 import { addInfoBadge, addPrompt, addStaticRect, asset, FADE_MS, setFrozen, setPromptShown, uiMeta, UI_DEPTH } from "./sceneUtils"
 
+const PET_SHOP = "pet_shop"
+const PET_WAIT_MS = 5000
+const PET_FADE_MS = 500
+
 export default class StoreScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
   shop!: ShopTypes
@@ -21,6 +25,8 @@ export default class StoreScene extends Phaser.Scene {
   active: InteriorInteractionTypes | null = null
   state: ShopSceneStateTypes = "walking"
   checkoutPopup: Window | null = null
+  petArrived = false
+  petWait: Phaser.Time.TimerEvent | null = null
 
   constructor() {
     super("StoreScene")
@@ -33,6 +39,8 @@ export default class StoreScene extends Phaser.Scene {
     this.active = null
     this.state = "walking"
     this.checkoutPopup = null
+    this.petArrived = false
+    this.petWait = null
     this.pet = null
     this.petResting = false
     this.leavePetPrompt = null
@@ -125,7 +133,12 @@ export default class StoreScene extends Phaser.Scene {
   }
 
   onPetLoaded(pet: ItemTypes) {
+    this.pet?.destroy()
     this.addPet(pet.sprite_key)
+    this.pet!.setAlpha(0)
+    this.tweens.add({ targets: this.pet, alpha: 1, duration: PET_FADE_MS, delay: FADE_MS })
+    this.petArrived = true
+    if (this.state === "receiving") this.finishCheckout()
   }
 
   restPet() {
@@ -199,6 +212,7 @@ export default class StoreScene extends Phaser.Scene {
       `popup,left=0,top=0,width=${availWidth},height=${availHeight}`
     )
     if (!this.checkoutPopup) return
+    this.petArrived = false
     this.pause("checkout")
     this.game.events.emit("checkout-open")
   }
@@ -233,8 +247,23 @@ export default class StoreScene extends Phaser.Scene {
 
   returnFromCheckout = () => {
     if (this.state !== "checkout") return
-    this.closeCheckout()
-    this.resume("checkout")
+    if (this.shop.sprite_key !== PET_SHOP || this.petArrived) {
+      this.closeCheckout()
+      return this.resume("checkout")
+    }
+    this.checkoutPopup?.close()
+    this.checkoutPopup = null
+    this.state = "receiving"
+    this.game.events.emit("checkout-receiving")
+    this.petWait = this.time.delayedCall(PET_WAIT_MS, this.finishCheckout)
+  }
+
+  finishCheckout = () => {
+    if (this.state !== "receiving") return
+    this.petWait?.remove()
+    this.petWait = null
+    this.game.events.emit("checkout-closed")
+    this.resume("receiving")
   }
 
   leaveShop() {

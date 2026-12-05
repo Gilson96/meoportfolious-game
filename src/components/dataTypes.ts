@@ -147,7 +147,9 @@ export type ShopEntryTypes = {
 
 export type GuidepostTypes = PointTypes & { reach: number; shopKey: string }
 
-export type ShopSceneStateTypes = "walking" | "panel" | "checkout" | "arcade" | "leaving"
+export type ShopSceneStateTypes = "walking" | "panel" | "checkout" | "receiving" | "arcade" | "leaving"
+
+export type CheckoutStateTypes = "open" | "receiving" | "closed"
 
 export type ShopSceneDataTypes = { shop: ShopTypes }
 

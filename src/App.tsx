@@ -41,9 +41,14 @@ export function App() {
       <GameSessionEvents onUpdate={onPurchase} onPet={onPet} />
       {loadingDone && <CreditsHud />}
       {arcadeGame && <ArcadeOverlay game={arcadeGame} onClose={closeArcade} />}
-      {checkout === 'open' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      {(checkout === 'open' || checkout === 'receiving') && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/50">
           <PixelSpinner />
+          {checkout === 'receiving' && (
+            <p role="status" className="pixel-title animate-pop-in text-lg motion-reduce:animate-none">
+              Checking your order...
+            </p>
+          )}
         </div>
       )}
       {!loadingDone && (
