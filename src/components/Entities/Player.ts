@@ -44,8 +44,6 @@ export default class Player extends Phaser.Physics.Matter.Sprite {
     this.move(new Phaser.Math.Vector2(Number(right.isDown) - Number(left.isDown), Number(down.isDown) - Number(up.isDown)))
   }
 
-  // Everything that makes a character walk: velocity, depth, facing and the walk cycle. The
-  // keyboard drives it for the player and Pet drives it toward the player.
   protected move(direction: Phaser.Math.Vector2) {
     const velocity = direction.clone().normalize().scale(this.speed)
     this.setVelocity(velocity.x, velocity.y)
@@ -68,7 +66,6 @@ export default class Player extends Phaser.Physics.Matter.Sprite {
     const key = `${this.texture.key}_${this.facing}_walk`
     const animation = this.scene.anims.get(key)
     if (!animation || (this.anims.isPlaying && this.anims.currentAnim?.key === key)) return
-    // keep the same point in the cycle when the facing changes, so turning doesn't restart it
     const frame = this.anims.isPlaying && this.anims.currentFrame ? this.anims.currentFrame.index - 1 : 0
     this.anims.play({ key, startFrame: Math.min(frame, animation.frames.length - 1) })
   }

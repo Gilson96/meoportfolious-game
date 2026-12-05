@@ -1,10 +1,5 @@
 import * as Phaser from "phaser"
 
-// Smooth pixel art ("sharp bilinear"): every art pixel stays a crisp, solid square, and only the one
-// screen pixel where two art pixels meet is blended. Under the camera's fractional zoom, nearest
-// sampling makes some art pixels a screen pixel wider than others (jaggy, shimmering when moving);
-// plain linear sampling blurs everything. Textures are sampled LINEAR; the shader pulls each sample
-// back to the centre of its art pixel except within half a screen pixel of a seam.
 const FRAG = `
 #define SHADER_NAME SMOOTH_PIXEL_FS
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -15,7 +10,6 @@ precision mediump float;
 
 uniform sampler2D uMainSampler;
 uniform vec2 uTexSize;
-// screen pixels per art pixel; 0 samples the texture as is (text)
 uniform float uZoom;
 
 varying vec2 outTexCoord;
@@ -60,7 +54,6 @@ export default class SmoothPixelPipeline extends Phaser.Renderer.WebGL.Pipelines
     super({ game, fragShader: FRAG })
   }
 
-  // the uniforms hold for the whole batch, so a quad that needs other values flushes what came before
   batchQuad(
     gameObject: Phaser.GameObjects.GameObject | null,
     x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number,
@@ -69,7 +62,6 @@ export default class SmoothPixelPipeline extends Phaser.Renderer.WebGL.Pipelines
     texture?: Texture, unit?: number
   ): boolean {
     const target = gameObject as (Phaser.GameObjects.GameObject & { scaleX?: number }) | null
-    // text, and art drawn at several times its size (key prompts, speech balloons), suit plain linear sampling
     const scale = Math.abs(target?.scaleX ?? 1)
     const zoom = !target || target.type === "Text" || scale < 1 ? 0 : target.scene.cameras.main.zoom * scale
     const width = texture?.width ?? 1

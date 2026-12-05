@@ -7,7 +7,6 @@ const GAME_TITLES: Record<ArcadeGameTypes, string> = {
   memory: 'Memory',
 }
 
-// Resolve the assets host defensively: a missing or relative VITE_ASSETS_URL must never crash the app on load.
 function resolveGamesOrigin(): string {
   try {
     return new URL(import.meta.env.VITE_ASSETS_URL ?? '', window.location.href).origin
@@ -20,7 +19,6 @@ const GAMES_ORIGIN = resolveGamesOrigin()
 
 export const ArcadeOverlay = memo(function ArcadeOverlay({ game, onClose }: { game: ArcadeGameTypes; onClose: () => void }) {
   useEffect(() => {
-    // The games live on the assets host and tell us when the player presses Esc inside them.
     const onMessage = (event: MessageEvent) => {
       if (event.origin === GAMES_ORIGIN && event.data?.type === 'close-arcade') onClose()
     }

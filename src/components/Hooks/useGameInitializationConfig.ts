@@ -68,17 +68,13 @@ export const usePhaserGameConfig = (
       type: Phaser.AUTO,
       loader: { crossOrigin: "anonymous" },
       backgroundColor: "#333333",
-      // pixel art is drawn by SmoothPixelPipeline (crisp pixels, soft seams), which samples LINEAR
       pixelArt: false,
       render: {
-        // no multisampling: it costs GPU time on every pixel and does nothing for flat 2D sprites
         antialiasGL: false,
-        // laptops with two GPUs run the game on the faster one
         powerPreference: "high-performance",
       },
       pipeline: { [SmoothPixelPipeline.KEY]: SmoothPixelPipeline } as unknown as Phaser.Types.Core.PipelineConfig,
       defaultPipeline: SmoothPixelPipeline.KEY,
-      // mobile would otherwise swap in its own pipeline and lose the smoothing
       autoMobilePipeline: false,
       scene: [MainScene, StoreScene],
       scale: { mode: Phaser.Scale.RESIZE },
@@ -95,7 +91,6 @@ export const usePhaserGameConfig = (
           const equippedSlug = useGameSession.getState().equipped_item_slug
           const equippedItem = gameSession.inventory.find((item) => item.sprite_key === equippedSlug) ?? gameSession.inventory[0]
           game.registry.set("equippedItem", equippedItem)
-          // the pet in use comes back with the player after a reload
           const ownedPet = gameSession.inventory.find((item) => item.type === "pet" && item.id === gameSession.equipped_pet_id)
           game.registry.set("ownedPet", ownedPet ?? null)
           game.registry.set("credits", gameSession.credits)
@@ -109,7 +104,6 @@ export const usePhaserGameConfig = (
       "close-shop-session": () => setShopId(null),
       "open-panel": setPanel,
       "open-guidepost": setGuidepost,
-      // Phaser reports progress per file; a whole percent only re-renders when the number shown changes
       "load-progress": (value: number) => setPercent(Math.round(value * 100)),
       "scene-ready": () => setReady(true),
       "arcade-play": setArcadeGame,
@@ -140,7 +134,6 @@ export const usePhaserGameConfig = (
     gameRef.current?.events.emit("close-guidepost")
   }, [gameRef])
 
-  // the panel's Enter button: leave the panel and walk into that shop
   const enterShopFromPanel = useCallback(
     (shopKey: string) => {
       setGuidepost(null)

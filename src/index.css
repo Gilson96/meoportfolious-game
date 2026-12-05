@@ -44,7 +44,6 @@
     }
 }
 
-/* Chunky pixel sign lettering: cream fill, hard dark outline, stepped drop shadow */
 @utility pixel-title {
     font-family: var(--font-pixel);
     font-weight: 700;

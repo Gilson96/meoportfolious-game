@@ -53,14 +53,12 @@ export const useGetShop = () => {
   return { shops: data, isError }
 }
 
-// the About Me and info-board text: it changes rarely, so it is fetched once (prefetched in main.tsx)
 export const aboutMeQuery = queryOptions({
   queryKey: ["aboutMe"],
   queryFn: () => instance.get<AboutMeTypes>("/about-me").then((res) => res.data),
   staleTime: Infinity,
 })
 
-// keyed by the shop's sprite_key
 export const shopInfoQuery = queryOptions({
   queryKey: ["shopInfo"],
   queryFn: () => instance.get<Record<string, ShopInfoTypes>>("/shop-info").then((res) => res.data),

@@ -24,8 +24,6 @@ export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onP
     const updateEquipped_item_slug = useGameSession((state) => state.updateEquipped_item_slug)
     const updateCredits = useGameSession((state) => state.updateCredits)
     
-    // The shop page tells us the new balance right after a purchase. Only the credits are
-    // applied here: equipping the item and closing checkout stay with the Echo event below.
     useEffect(() => {
         const onMessage = (event: MessageEvent) => {
             if (event.origin !== SHOP_ORIGIN || !isItemPurchased(event.data)) return
@@ -36,8 +34,6 @@ export const GameSessionEvents = memo(function GameSessionEvents({ onUpdate, onP
     }, [updateCredits])
 
     useEchoPublic<GameSessionInventoryTypes>(`game-session.${gameSessionId}`, "GameSessionInventoryUpdated", (res) => {
-            // `purchased` lists the sprite keys bought in this update (an owned outfit can be bought
-            // again, so it may not be the newest inventory entry). Fall back to the last entry.
             const boughtKey = res.purchased?.[res.purchased.length - 1]
             const item = res.inventory.find((entry) => entry.sprite_key === boughtKey)
                 ?? res.inventory[res.inventory.length - 1]

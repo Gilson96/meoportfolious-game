@@ -8,8 +8,6 @@ import { addInfoBadge, addPrompt, addStaticRect, asset, FADE_MS, setFrozen, setP
 
 type State = "walking" | "panel" | "checkout" | "arcade" | "leaving"
 
-// A shop's inside: Interiors/<shop>.png holds the room (wall and floor decor baked in) and the
-// furniture; Interiors/layout.json says where everything goes. Loaded the first time it is entered.
 export default class StoreScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
   shop!: ShopTypes
@@ -17,11 +15,9 @@ export default class StoreScene extends Phaser.Scene {
   texture!: string
   player!: Player
   pet: Pet | null = null
-  // a pet left at home lies in My House instead of following the player
   petResting = false
   leavePetPrompt: Phaser.GameObjects.Sprite | null = null
   callPetPrompt: Phaser.GameObjects.Sprite | null = null
-  // plain text for the status messages (no credits, checkout loading)
   message!: Phaser.GameObjects.Text
   keyPrompts = new Map<InteriorInteractionTypes, Phaser.GameObjects.Sprite>()
   active: InteriorInteractionTypes | null = null
@@ -65,8 +61,6 @@ export default class StoreScene extends Phaser.Scene {
     this.player = new Player(this, spawn.x, spawn.y, this.registry.get("equippedItem").sprite_key)
     setFrozen(this, this.player, false)
 
-    // A pet left at home only shows up in My House (the room with a petRest), where it can be called
-    // back with L. In every other shop it stays home.
     const mainPet = (this.scene.get("MainScene") as MainScene).pet
     const petAtHome = this.registry.get("petAtHome") === true
     if (mainPet && (!petAtHome || petRest)) {
@@ -106,7 +100,6 @@ export default class StoreScene extends Phaser.Scene {
     this.game.events.on("close-panel", this.closePanel, this)
     this.game.events.on("close-arcade", this.closeArcade, this)
     this.game.events.on("close-checkout", this.returnFromCheckout, this)
-    // a pet bought from the pet shop joins the player right here
     this.game.events.on("pet-loaded", this.onPetLoaded, this)
 
     if (interactions.some(({ kind }) => kind === "checkout")) this.game.events.emit("open-shop-session", this.shop.id)
@@ -144,7 +137,6 @@ export default class StoreScene extends Phaser.Scene {
     this.pet?.setPosition(petRest.x, petRest.y)
   }
 
-  // L inside My House: leave the pet resting here, or call it back to follow the player
   togglePetAtHome() {
     if (this.state !== "walking" || !this.pet) return
     const petAtHome = this.registry.get("petAtHome") !== true
@@ -184,7 +176,6 @@ export default class StoreScene extends Phaser.Scene {
     this.keyPrompts.forEach((keyPrompt) => setPromptShown(keyPrompt, false))
   }
 
-  // the key on the active interaction's prompt: play a machine, open a panel or start checkout
   interact(event: KeyboardEvent) {
     if (!this.active || this.state !== "walking" || event.key.toUpperCase() !== uiMeta(this).promptKeys[this.active.hint]) return
     const { kind, game } = this.active

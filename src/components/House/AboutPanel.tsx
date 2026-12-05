@@ -63,7 +63,6 @@ export const AboutPanel = memo(function AboutPanel({ onClose }: { onClose: () =>
             </a>
           ) : (
             <div className="flex flex-col items-start gap-2">
-              {/* placeholder until the new CV exists: set cv_url in the backend's about_me row to turn it into a link */}
               <button
                 type="button"
                 disabled

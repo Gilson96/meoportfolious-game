@@ -9,7 +9,7 @@ type Phase = "welcome" | "loading"
 
 type LoadingProps = {
   intro: boolean
-  percent: number // 0 to 100
+  percent: number
   ready: boolean
   error?: boolean
   onDone: () => void
@@ -101,7 +101,6 @@ export const Loading = memo(function Loading({
   )
 })
 
-// UI/spinner.png in meoportfolious-assets: 8 frames side by side, stepped through by CSS
 export function PixelSpinner() {
   return (
     <div

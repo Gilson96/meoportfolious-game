@@ -20,7 +20,6 @@ export const ShopInfoPanel = memo(function ShopInfoPanel({
   const { data: shopInfo } = useQuery(shopInfoQuery)
   const info = shopInfo?.[shopKey]
 
-  // Enter walks into the shop (a focused button already handles Enter natively)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Enter" || e.repeat) return

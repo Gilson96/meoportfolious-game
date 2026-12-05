@@ -1,7 +1,5 @@
 import { asset } from "../MainScene/sceneUtils"
 
-// A brand mark in its colour on a dark tile: UI/skills/<icon>.svg in meoportfolious-assets (Simple
-// Icons, CC0). The icon names come from the backend, so a missing logo hides its tile instead.
 export function SkillIcon({ icon, className = "size-10" }: { icon: string; className?: string }) {
   return (
     <span

@@ -7,15 +7,12 @@ import { useSessionId } from "../Hooks/store"
 import { addInfoBadge, addPrompt, asset, FADE_MS, setFrozen, setPromptShown, uiMeta, UI_DEPTH } from "./sceneUtils"
 
 const WELCOME_DELAY_MS = 400
-// about as long as the old balloon took to type its text out and linger
 const WELCOME_SHOW_MS = 7000
-// from the player's position up to the tip of the balloon's tail
 const BALLOON_GAP = 34
 
 type ShopEntry = {
   shop: Shop
   data: ShopTypes
-  // shops with an info board are entered from its panel instead, so they have no prompt
   prompt: Phaser.GameObjects.Sprite | null
   touched: boolean
 }
@@ -30,7 +27,6 @@ export default class MainScene extends Phaser.Scene {
   signPrompt!: Phaser.GameObjects.Sprite
   readingSign = false
   shops: ShopEntry[] = []
-  // the map's size, from the baked ground image
   mapSize = { width: 0, height: 0 }
 
   constructor() {
@@ -49,13 +45,10 @@ export default class MainScene extends Phaser.Scene {
 
   create() {
     const layout: WorldLayoutTypes = this.cache.json.get("world-layout")
-    // every animation (trees, flowers, the fisherman, key prompts...) is defined in the world atlas
     this.anims.fromJSON((this.textures.get("world").customData as { anims: Phaser.Types.Animations.JSONAnimations }).anims)
 
-    // the ground is Map/map.tmj's tiles baked into one image (one quad instead of one per tile)
     const ground = this.add.image(0, 0, "ground").setOrigin(0).setDepth(-1)
     const { width, height } = (this.mapSize = { width: ground.width, height: ground.height })
-    // solid walls just outside the map, so the player can never leave it
     this.matter.world.setBounds(0, 0, width, height, 64)
 
     this.player = new Player(this, layout.spawn.x, layout.spawn.y, this.registry.get("equippedItem").sprite_key)
@@ -76,7 +69,6 @@ export default class MainScene extends Phaser.Scene {
       return entry
     })
 
-    // info boards: press O next to one to read what the shop is about
     this.guideposts = this.shops.flatMap(({ shop, data }) => {
       const board = layout.shops[data.sprite_key]?.board
       if (!board) return []
@@ -88,8 +80,6 @@ export default class MainScene extends Phaser.Scene {
     })
     this.signPrompt = addPrompt(this, "read-board")
 
-    // map decorations: a sprite each (its pivot is the frame's), plus a static body when solid. An
-    // animated one starts at a random point, so neighbours never move in lockstep.
     layout.resources.forEach(({ frame, x, y, radius, collider, colliderOffsetY = 0, ground, depth, blend }) => {
       const anim = this.anims.get(frame)
       const sprite = this.add.sprite(x, y, "world", anim ? `${frame}-0` : frame).setDepth(depth ?? (ground ? 0 : y))
@@ -113,7 +103,6 @@ export default class MainScene extends Phaser.Scene {
         this.scene.launch("StoreScene", { shop: entry.data })
       })
     }
-    // E enters the shops that have a prompt; the ones with an info board are entered from its panel
     const enterTouchedShop = () => enterShop(this.shops.find((s) => s.touched && s.prompt))
     const enterFromPanel = (shopKey: string) => {
       this.readingSign = false
@@ -132,11 +121,9 @@ export default class MainScene extends Phaser.Scene {
       this.unfreezePlayer()
     }
 
-    // back from a shop interior: the camera is still faded out from going in
     this.events.on("wake", () => {
       this.cameras.main.fadeIn(FADE_MS)
       this.unfreezePlayer()
-      // a pet left at home in My House stays there; one called back rejoins the player
       const petAtHome = this.registry.get("petAtHome") === true
       this.pet?.setVisible(!petAtHome)
       if (!petAtHome) this.pet?.setPosition(this.player.x + 30, this.player.y)
@@ -152,7 +139,6 @@ export default class MainScene extends Phaser.Scene {
     keyboard.on("keydown-E", enterTouchedShop)
     keyboard.on("keydown-O", readSign)
     gameEvents.forEach(([event, handler]) => this.game.events.on(event, handler, this))
-    // stay frozen behind the loading screen until React says it's gone
     this.freezePlayer()
     this.game.events.once("loading-done", this.start, this)
     this.events.once("shutdown", () => {
@@ -174,7 +160,6 @@ export default class MainScene extends Phaser.Scene {
     return this.guideposts.find((sign) => Phaser.Math.Distance.Between(x, y, sign.x, sign.y) < sign.reach)
   }
 
-  // the loading screen is gone: greet the player once per game session, frozen until the balloon is gone
   start() {
     this.unfreezePlayer()
     const { gameSessionId, welcomedSessionId, updateWelcomedSessionId } = useSessionId.getState()
@@ -182,7 +167,6 @@ export default class MainScene extends Phaser.Scene {
     updateWelcomedSessionId(gameSessionId)
 
     this.freezePlayer()
-    // the welcome balloon (speech-welcome in the world atlas); the player stays put while it shows
     const { x, y } = this.player
     const balloon = this.add
       .image(x, y - BALLOON_GAP, "world", "speech-welcome")

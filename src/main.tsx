@@ -10,7 +10,6 @@ const queryClient = new QueryClient({
     queries: { refetchOnWindowFocus: false },
   },
 });
-// the panels' text is ready before anyone opens a panel
 queryClient.prefetchQuery(aboutMeQuery);
 queryClient.prefetchQuery(shopInfoQuery);
 
