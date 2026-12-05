@@ -2,10 +2,9 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import type MainScene from "./MainScene"
 import Pet from "../Entities/Pet"
-import KeyPrompt, { promptMeta } from "../Entities/KeyPrompt"
 import type { InteriorInteractionTypes, InteriorLayoutTypes, ItemTypes, ShopTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
-import { addInfoBadge, addStaticRect, asset, FADE_MS, setFrozen, UI_DEPTH } from "./sceneUtils"
+import { addInfoBadge, addPrompt, addStaticRect, asset, FADE_MS, promptMeta, setFrozen, setPromptShown, UI_DEPTH } from "./sceneUtils"
 
 type State = "walking" | "panel" | "checkout" | "arcade" | "leaving"
 
@@ -20,11 +19,11 @@ export default class StoreScene extends Phaser.Scene {
   pet: Pet | null = null
   // a pet left at home lies in My House instead of following the player
   petResting = false
-  leavePetPrompt: KeyPrompt | null = null
-  callPetPrompt: KeyPrompt | null = null
+  leavePetPrompt: Phaser.GameObjects.Sprite | null = null
+  callPetPrompt: Phaser.GameObjects.Sprite | null = null
   // plain text for the status messages (no credits, checkout loading)
   message!: Phaser.GameObjects.Text
-  keyPrompts = new Map<InteriorInteractionTypes, KeyPrompt>()
+  keyPrompts = new Map<InteriorInteractionTypes, Phaser.GameObjects.Sprite>()
   active: InteriorInteractionTypes | null = null
   state: State = "walking"
   checkoutPopup: Window | null = null
@@ -75,8 +74,8 @@ export default class StoreScene extends Phaser.Scene {
       if (petAtHome) this.restPet()
     }
     if (mainPet && petRest && petPrompt) {
-      this.leavePetPrompt = new KeyPrompt(this, "leave-pet").place(petPrompt.x, petPrompt.y).setDepth(UI_DEPTH)
-      this.callPetPrompt = new KeyPrompt(this, "call-pet").place(petPrompt.x, petPrompt.y).setDepth(UI_DEPTH)
+      this.leavePetPrompt = addPrompt(this, "leave-pet", petPrompt.x, petPrompt.y)
+      this.callPetPrompt = addPrompt(this, "call-pet", petPrompt.x, petPrompt.y)
       this.input.keyboard!.on("keydown-L", this.togglePetAtHome, this)
     }
 
@@ -89,7 +88,7 @@ export default class StoreScene extends Phaser.Scene {
       .setVisible(false)
     interactions.forEach((interaction) => {
       const { hint, prompt, area } = interaction
-      this.keyPrompts.set(interaction, new KeyPrompt(this, hint).place(prompt.x, prompt.y).setDepth(UI_DEPTH))
+      this.keyPrompts.set(interaction, addPrompt(this, hint, prompt.x, prompt.y))
       this.onOverlap(
         addStaticRect(this, area, true),
         () => {
@@ -170,19 +169,19 @@ export default class StoreScene extends Phaser.Scene {
   showPrompt() {
     if (!this.active || this.state !== "walking") return
     if (this.active.kind === "checkout" && !this.hasCredits()) return this.showMessage("You have no credits to checkout")
-    this.keyPrompts.get(this.active)?.showAt(this.active.prompt.x, this.active.prompt.y)
+    setPromptShown(this.keyPrompts.get(this.active), true)
   }
 
   showMessage(text: string) {
     if (!this.active) return
-    this.keyPrompts.get(this.active)?.hide()
+    setPromptShown(this.keyPrompts.get(this.active), false)
     const { x, y } = this.active.prompt
     this.message.setPosition(x, y).setText(text).setVisible(true)
   }
 
   hidePrompts() {
     this.message.setVisible(false)
-    this.keyPrompts.forEach((keyPrompt) => keyPrompt.hide())
+    this.keyPrompts.forEach((keyPrompt) => setPromptShown(keyPrompt, false))
   }
 
   // the key on the active interaction's prompt: play a machine, open a panel or start checkout
@@ -283,7 +282,7 @@ export default class StoreScene extends Phaser.Scene {
 
     const petAtHome = this.registry.get("petAtHome") === true
     const canToggle = this.state === "walking"
-    this.leavePetPrompt?.setShown(canToggle && !petAtHome)
-    this.callPetPrompt?.setShown(canToggle && petAtHome)
+    setPromptShown(this.leavePetPrompt, canToggle && !petAtHome)
+    setPromptShown(this.callPetPrompt, canToggle && petAtHome)
   }
 }

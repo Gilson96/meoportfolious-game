@@ -2,12 +2,11 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
 import addResource from "../Entities/Resource"
-import KeyPrompt from "../Entities/KeyPrompt"
 import Shop from "../Entities/Shop"
 import SpeechBubble from "../Entities/SpeechBubble"
 import type { ItemTypes, ShopTypes, WorldLayoutTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
-import { addInfoBadge, asset, FADE_MS, setFrozen, UI_DEPTH } from "./sceneUtils"
+import { addInfoBadge, addPrompt, asset, FADE_MS, setFrozen, setPromptShown, UI_DEPTH } from "./sceneUtils"
 
 const WELCOME_TEXT =
   "Hey welcome to MeoPortfolious. This is my portfolio built with care and coffee, make yourself at home, wander around, peek inside the houses and have fun!"
@@ -17,7 +16,7 @@ type ShopEntry = {
   shop: Shop
   data: ShopTypes
   // shops with an info board are entered from its panel instead, so they have no prompt
-  prompt: KeyPrompt | null
+  prompt: Phaser.GameObjects.Sprite | null
   touched: boolean
 }
 
@@ -29,7 +28,7 @@ export default class MainScene extends Phaser.Scene {
   pet: Pet | null = null
   welcome: SpeechBubble | null = null
   guideposts: Guidepost[] = []
-  signPrompt!: KeyPrompt
+  signPrompt!: Phaser.GameObjects.Sprite
   readingSign = false
   shops: ShopEntry[] = []
   // the map's size, from the baked ground image
@@ -64,13 +63,11 @@ export default class MainScene extends Phaser.Scene {
     this.shops = shopsData.map((data) => {
       const config = layout.shops[data.sprite_key] ?? {}
       const shop = new Shop(this, data, config)
-      const prompt = config.prompt
-        ? new KeyPrompt(this, config.prompt).place(shop.anchor.x, shop.anchor.y + 8).setDepth(UI_DEPTH)
-        : null
+      const prompt = config.prompt ? addPrompt(this, config.prompt, shop.anchor.x, shop.anchor.y + 8) : null
       const entry: ShopEntry = { shop, data, prompt, touched: false }
       const touch = (touched: boolean) => () => {
         entry.touched = touched
-        entry.prompt?.setShown(touched)
+        setPromptShown(entry.prompt, touched)
       }
       const pair = { objectA: this.player.playerCollider, objectB: shop }
       this.matterCollision.addOnCollideStart({ ...pair, callback: touch(true) })
@@ -88,7 +85,7 @@ export default class MainScene extends Phaser.Scene {
       addInfoBadge(this, x, y - image.displayHeight - 8, shop.depth + 2)
       return [{ x, y, reach: board.reach, shopKey: data.sprite_key }]
     })
-    this.signPrompt = new KeyPrompt(this, "read-board").setDepth(UI_DEPTH)
+    this.signPrompt = addPrompt(this, "read-board")
 
     layout.resources.forEach((resource) => addResource(this, resource, layout.animations[resource.frame]))
 
@@ -205,12 +202,12 @@ export default class MainScene extends Phaser.Scene {
 
   freezePlayer() {
     setFrozen(this, this.player, true)
-    this.shops.forEach((entry) => entry.prompt?.setShown(false))
+    this.shops.forEach((entry) => setPromptShown(entry.prompt, false))
   }
 
   unfreezePlayer() {
     setFrozen(this, this.player, false)
-    this.shops.forEach((entry) => entry.prompt?.setShown(entry.touched))
+    this.shops.forEach((entry) => setPromptShown(entry.prompt, entry.touched))
   }
 
   fitCameraToScreen() {
@@ -224,7 +221,7 @@ export default class MainScene extends Phaser.Scene {
     this.welcome?.follow()
 
     const sign = this.input.keyboard!.enabled ? this.nearestGuidepost() : undefined
-    if (sign) this.signPrompt.showAt(sign.x, sign.y)
-    else this.signPrompt.hide()
+    if (sign) this.signPrompt.setPosition(sign.x, sign.y)
+    setPromptShown(this.signPrompt, !!sign)
   }
 }
