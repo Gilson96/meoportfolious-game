@@ -2,13 +2,26 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import Pet from "../Entities/Pet"
 import Resource from "../Entities/Resource"
+import Fisherman from "../Entities/Fisherman"
 import Shop from "../Entities/Shop"
+import SpeechBubble from "../Entities/SpeechBubble"
 import type { ItemTypes, ShopTypes } from "../dataTypes"
 import { resourcesData } from "./resourcesData"
 import { shopInteriors } from "./shopInteriors"
-import { useGameSession } from "../Hooks/store"
+import { useGameSession, useSessionId } from "../Hooks/store"
 
 const UI_DEPTH = 100_000
+// A bigger info board is drawn over the small one baked into a shop's art (the clothes shop has
+// none yet). x/y is the bottom-centre of that board in the shop texture's own pixels.
+const INFO_BOARDS: Record<string, { x: number; y: number }> = {
+  arcade_shop: { x: 37, y: 166 },
+  pet_shop: { x: 21, y: 174 },
+  clothes_shop: { x: 42, y: 162 },
+}
+const GUIDEPOST_REACH = 60
+const WELCOME_TEXT =
+  "Hey welcome to MeoPortfolious. This is my portfolio built with care and coffee, make yourself at home, wander around, peek inside the houses and have fun!"
+const WELCOME_DELAY_MS = 400
 
 type ShopEntry = {
   shop: Shop
@@ -22,6 +35,10 @@ export default class MainScene extends Phaser.Scene {
   resources: Resource[] = []
   player!: Player
   pet: Pet | null = null
+  welcome: SpeechBubble | null = null
+  guideposts: { x: number; y: number; shopKey: string }[] = []
+  signPrompt!: Phaser.GameObjects.Text
+  readingSign = false
   player2!: Player
   shops: ShopEntry[] = []
   map!: Phaser.Tilemaps.Tilemap
@@ -39,6 +56,11 @@ export default class MainScene extends Phaser.Scene {
     Player.preload(this)
     Shop.preload(this)
     Resource.preload(this)
+    Fisherman.preload(this)
+    Object.keys(INFO_BOARDS).forEach((key) =>
+      this.load.image(`board-${key}`, `${import.meta.env.BASE_URL}boards/${key}.png`)
+    )
+    this.load.image("info-badge", `${import.meta.env.BASE_URL}boards/info-badge.png`)
     this.load.image("concrete_grass", `${import.meta.env.VITE_ASSETS_URL}/Tiles/concrete_grass.png`)
     this.load.tilemapTiledJSON("map", `${import.meta.env.VITE_ASSETS_URL}/Map/map.tmj`)
   }
@@ -53,7 +75,7 @@ export default class MainScene extends Phaser.Scene {
     // player
     this.player = new Player({
       scene: this,
-      x: 300,
+      x: 480,
       y: 300,
       texture:
         useGameSession.getState().equipped_item_slug.length === 0
@@ -90,10 +112,49 @@ export default class MainScene extends Phaser.Scene {
       return { shop, data: shopData, prompt, touched: false }
     })
 
+    // info boards: press O next to one to read what the shop is about
+    this.guideposts = this.shops
+      .filter(({ data }) => INFO_BOARDS[data.sprite_key])
+      .map(({ shop, data }) => {
+        const board = INFO_BOARDS[data.sprite_key]
+        const x = shop.anchor.x + (board.x - shop.width / 2) * shop.scaleX
+        const y = shop.anchor.y + (board.y - shop.height / 2) * shop.scaleY
+        const image = this.add
+          .image(x, y, `board-${data.sprite_key}`)
+          .setOrigin(0.5, 1)
+          .setDepth(shop.depth + 1)
+        // a bobbing "i" above the board tells the player there is something to read
+        const badge = this.add
+          .image(x, y - image.displayHeight - 8, "info-badge")
+          .setDepth(shop.depth + 2)
+        this.tweens.add({
+          targets: badge,
+          y: badge.y - 5,
+          duration: 700,
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+        })
+        return { x, y, shopKey: data.sprite_key }
+      })
+    this.signPrompt = this.add
+      .text(0, 0, "Press O to read the board", {
+        fontSize: "12px",
+        color: "#ffffff",
+        backgroundColor: "#000000aa",
+        padding: { x: 6, y: 4 },
+      })
+      .setOrigin(0.5)
+      .setDepth(UI_DEPTH)
+      .setVisible(false)
+
     // resources
     this.resources = resourcesData.map(
       (resource) => new Resource({ scene: this, resource })
     )
+
+    // old man fishing on the lake's dock (decorative, not interactable)
+    new Fisherman(this, 880, 510)
 
     // set bounds to camera and follows the sprite
     this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
@@ -139,6 +200,21 @@ export default class MainScene extends Phaser.Scene {
 
     this.input.keyboard!.on("keydown-E", enterShop)
 
+    const readSign = () => {
+      const sign = this.nearestGuidepost()
+      if (!sign || this.readingSign || !this.input.keyboard!.enabled) return
+      this.readingSign = true
+      this.freezePlayer()
+      this.game.events.emit("open-guidepost", sign.shopKey)
+    }
+    const closeSign = () => {
+      if (!this.readingSign) return
+      this.readingSign = false
+      this.unfreezePlayer()
+    }
+    this.input.keyboard!.on("keydown-O", readSign)
+    this.game.events.on("close-guidepost", closeSign)
+
     // back from a shop interior: the camera is still faded out from going in
     this.events.on("wake", () => {
       this.cameras.main.fadeIn(250)
@@ -154,16 +230,49 @@ export default class MainScene extends Phaser.Scene {
       this.game.events.off("pet-purchased", this.loadPet, this)
       this.game.events.off("pet-loaded", this.addPet, this)
       this.input.keyboard!.off("keydown-E", enterShop)
+      this.input.keyboard!.off("keydown-O", readSign)
+      this.game.events.off("close-guidepost", closeSign)
     })
 
     // stay frozen behind the loading screen until React says it's gone
     this.freezePlayer()
     this.game.events.once("loading-done", this.unfreezePlayer, this)
-    this.events.once("shutdown", () =>
+    this.game.events.once("loading-done", this.showWelcome, this)
+    this.events.once("shutdown", () => {
       this.game.events.off("loading-done", this.unfreezePlayer, this)
-    )
+      this.game.events.off("loading-done", this.showWelcome, this)
+    })
 
     this.game.events.emit("scene-ready")
+  }
+
+  nearestGuidepost() {
+    const { x, y } = this.player
+    return this.guideposts.find(
+      (sign) => Phaser.Math.Distance.Between(x, y, sign.x, sign.y) < GUIDEPOST_REACH
+    )
+  }
+
+  // greets the player once per game session, frozen in place until the balloon is gone
+  showWelcome() {
+    const { gameSessionId, welcomedSessionId, updateWelcomedSessionId } =
+      useSessionId.getState()
+    if (welcomedSessionId === gameSessionId) return
+    updateWelcomedSessionId(gameSessionId)
+
+    this.freezePlayer()
+    this.time.delayedCall(WELCOME_DELAY_MS, () => {
+      this.welcome = new SpeechBubble({
+        scene: this,
+        target: this.player,
+        text: WELCOME_TEXT,
+        depth: UI_DEPTH,
+        onClose: () => {
+          this.welcome = null
+          this.unfreezePlayer()
+        },
+      })
+    })
   }
 
   loadPet(pet: ItemTypes) {
@@ -204,5 +313,10 @@ export default class MainScene extends Phaser.Scene {
   update() {
     this.player.update()
     this.pet?.follow(this.player)
+    this.welcome?.follow()
+
+    const sign = this.input.keyboard!.enabled ? this.nearestGuidepost() : undefined
+    this.signPrompt.setVisible(!!sign)
+    if (sign) this.signPrompt.setPosition(sign.x, sign.y + 14)
   }
 }
