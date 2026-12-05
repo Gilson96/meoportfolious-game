@@ -8,7 +8,7 @@ import Shop from "../Entities/Shop"
 import SpeechBubble from "../Entities/SpeechBubble"
 import type { ItemTypes, ShopTypes, WorldLayoutTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
-import { addInfoBadge, ASSETS_URL, FADE_MS, setFrozen, UI_DEPTH } from "./sceneUtils"
+import { addInfoBadge, asset, FADE_MS, setFrozen, UI_DEPTH } from "./sceneUtils"
 
 const WELCOME_TEXT =
   "Hey welcome to MeoPortfolious. This is my portfolio built with care and coffee, make yourself at home, wander around, peek inside the houses and have fun!"
@@ -43,11 +43,11 @@ export default class MainScene extends Phaser.Scene {
     this.load.on("progress", (value: number) => this.game.events.emit("load-progress", value))
     Player.preload(this)
     Shop.preload(this)
-    this.load.atlas("world", `${ASSETS_URL}/World/world.png`, `${ASSETS_URL}/World/world_atlas.json`)
-    this.load.json("world-layout", `${ASSETS_URL}/World/layout.json`)
-    this.load.json("interiors", `${ASSETS_URL}/Interiors/layout.json`)
-    this.load.image("concrete_grass", `${ASSETS_URL}/Tiles/concrete_grass.png`)
-    this.load.tilemapTiledJSON("map", `${ASSETS_URL}/Map/map.tmj`)
+    this.load.atlas("world", asset("World/world.png"), asset("World/world_atlas.json"))
+    this.load.json("world-layout", asset("World/layout.json"))
+    this.load.json("interiors", asset("Interiors/layout.json"))
+    this.load.image("concrete_grass", asset("Tiles/concrete_grass.png"))
+    this.load.tilemapTiledJSON("map", asset("Map/map.tmj"))
   }
 
   create() {

@@ -1,7 +1,9 @@
 import type Player from "../Entities/Player"
 
-// every texture, atlas and layout comes from meoportfolious-assets
-export const ASSETS_URL = import.meta.env.VITE_ASSETS_URL
+// every texture, atlas and layout comes from meoportfolious-assets. GitHub Pages lets browsers
+// cache a file for 10 minutes, so each build asks for its own copy: a fresh deploy never meets a
+// stale atlas or layout from before an assets change.
+export const asset = (path: string) => `${import.meta.env.VITE_ASSETS_URL}/${path}?v=${__BUILD_ID__}`
 export const UI_DEPTH = 100_000
 export const FADE_MS = 250
 

@@ -5,7 +5,7 @@ import Pet from "../Entities/Pet"
 import KeyPrompt, { promptMeta } from "../Entities/KeyPrompt"
 import type { InteriorInteractionTypes, InteriorLayoutTypes, ItemTypes, ShopTypes } from "../dataTypes"
 import { useSessionId } from "../Hooks/store"
-import { addInfoBadge, addStaticRect, ASSETS_URL, FADE_MS, setFrozen, UI_DEPTH } from "./sceneUtils"
+import { addInfoBadge, addStaticRect, asset, FADE_MS, setFrozen, UI_DEPTH } from "./sceneUtils"
 
 type State = "walking" | "panel" | "checkout" | "arcade" | "leaving"
 
@@ -48,8 +48,8 @@ export default class StoreScene extends Phaser.Scene {
   }
 
   preload() {
-    const file = `${ASSETS_URL}/Interiors/${this.shop.sprite_key}`
-    if (!this.textures.exists(this.texture)) this.load.atlas(this.texture, `${file}.png`, `${file}_atlas.json`)
+    const file = `Interiors/${this.shop.sprite_key}`
+    if (!this.textures.exists(this.texture)) this.load.atlas(this.texture, asset(`${file}.png`), asset(`${file}_atlas.json`))
   }
 
   create() {

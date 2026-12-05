@@ -15,3 +15,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+// set in vite.config.ts: the deploy's commit (Netlify) or the build time
+declare const __BUILD_ID__: string
