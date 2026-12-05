@@ -70,6 +70,28 @@ export type ShopTypes = ShopConfigTypes & {
 
 export type HousePanelTypes = "about"
 
+// ---- panel text served by the backend (GET /about-me, GET /shop-info)
+
+// icon is a key of skillIcons; an unknown one just shows no icon
+export type SkillTypes = { name: string; icon: string }
+
+export type AboutMeTypes = {
+  name: string
+  role: string
+  about: string[]
+  skills: SkillTypes[]
+  cv_url: string | null
+}
+
+export type ShopInfoTypes = {
+  title: string
+  tagline: string
+  pitch: string
+  built: SkillTypes[]
+  // short skill tags shown as text under the icons
+  skills: string[] | null
+}
+
 export type ArcadeGameTypes = "snake" | "tic-tac-toe" | "memory"
 
 // ---- layouts served by meoportfolious-assets (World/layout.json, Interiors/layout.json)

@@ -1,13 +1,16 @@
+import { useQuery } from "@tanstack/react-query"
 import { Download } from "lucide-react"
+import { aboutMeQuery } from "../Hooks/useGetQueries"
 import { HousePanel } from "./HousePanel"
-import { aboutMe } from "./aboutMe"
 import { SkillIcon } from "./SkillIcon"
 
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
 
 export function AboutPanel({ onClose }: { onClose: () => void }) {
-  const { name, role, about, skills, cvUrl } = aboutMe
+  const { data: aboutMe } = useQuery(aboutMeQuery)
+  if (!aboutMe) return null
+  const { name, role, about, skills, cv_url: cvUrl } = aboutMe
 
   return (
     <HousePanel title="About Me" onClose={onClose} size="lg">
@@ -59,7 +62,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
             </a>
           ) : (
             <div className="flex flex-col items-start gap-2">
-              {/* placeholder until the new CV exists: set cvUrl in aboutMe.ts to turn it into a link */}
+              {/* placeholder until the new CV exists: set cv_url in the backend's about_me row to turn it into a link */}
               <button
                 type="button"
                 disabled

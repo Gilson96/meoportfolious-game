@@ -1,8 +1,9 @@
+import { useQuery } from "@tanstack/react-query"
 import { DoorOpen } from "lucide-react"
 import { useEffect } from "react"
+import { shopInfoQuery } from "../Hooks/useGetQueries"
 import { HousePanel } from "./HousePanel"
 import { SkillIcon } from "./SkillIcon"
-import { shopInfo } from "./shopInfo"
 
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
@@ -16,7 +17,8 @@ export function ShopInfoPanel({
   onClose: () => void
   onEnter: () => void
 }) {
-  const info = shopInfo[shopKey]
+  const { data: shopInfo } = useQuery(shopInfoQuery)
+  const info = shopInfo?.[shopKey]
 
   // Enter walks into the shop (a focused button already handles Enter natively)
   useEffect(() => {
