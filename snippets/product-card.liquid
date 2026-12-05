@@ -10,7 +10,7 @@
 {%- liquid
   assign card_alt = product.featured_image.alt | default: product.title
   assign preview_slug = product.title | handleize | replace: '-', '_'
-  assign preview_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: preview_slug | append: '.png'
+  assign preview_url = 'https://gilson96.github.io/meoportfolious-assets/Preview/' | append: preview_slug | append: '.png?v=256'
 -%}
 
 <li class="product-card">
