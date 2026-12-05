@@ -7,9 +7,17 @@
 
 <div class="page-width home-products">
   <ul class="product-grid">
-    {% for product in collection.products limit: section.settings.product_count %}
+    {%- assign shown = 0 -%}
+    {% for product in collection.products %}
+      {%- assign product_collections = product.collections | map: 'handle' -%}
+      {%- if product_collections contains 'pets' or product.tags contains 'pet' -%}
+        {%- continue -%}
+      {%- endif -%}
+      {%- if shown >= section.settings.product_count -%}{%- break -%}{%- endif -%}
+      {%- assign shown = shown | plus: 1 -%}
       {% render 'product-card', product: product %}
-    {% else %}
+    {% endfor %}
+    {% if shown == 0 %}
       {% for name in demo_names limit: section.settings.product_count %}
         {%- liquid
           assign slug = demo_slugs[forloop.index0]
@@ -29,7 +37,7 @@
           </div>
         </li>
       {% endfor %}
-    {% endfor %}
+    {% endif %}
   </ul>
 </div>
 
