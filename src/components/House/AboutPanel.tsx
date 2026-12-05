@@ -1,7 +1,7 @@
 import { Download } from "lucide-react"
 import { HousePanel } from "./HousePanel"
 import { aboutMe } from "./aboutMe"
-import { skillIcons } from "./skillIcons"
+import { SkillIcon } from "./SkillIcon"
 
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
@@ -39,18 +39,7 @@ export function AboutPanel({ onClose }: { onClose: () => void }) {
                 key={skill}
                 className="flex items-center gap-3 rounded border-2 border-[#2b1a10] bg-[#fff8e8] p-2"
               >
-                <span
-                  className="grid size-10 shrink-0 place-items-center rounded-sm border-2 border-[#2b1a10] bg-[#2b1a10]"
-                  aria-hidden
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="size-6"
-                    fill={skillIcons[icon].color}
-                  >
-                    <path d={skillIcons[icon].path} />
-                  </svg>
-                </span>
+                <SkillIcon icon={icon} />
                 <span className="text-sm font-medium">{skill}</span>
               </li>
             ))}
