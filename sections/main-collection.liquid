@@ -1,11 +1,11 @@
 <section class="main-collection page-width">
   <h1 class="main-collection__title">{{ collection.title | escape }}</h1>
 
-  {%- paginate collection.products by 12 -%}
+  {%- paginate collection.products by 6 -%}
     {%- if collection.products.size > 0 -%}
       <ul class="product-grid">
         {%- for product in collection.products -%}
-          <li>{% render 'product-card', product: product %}</li>
+          {% render 'product-card', product: product %}
         {%- endfor -%}
       </ul>
     {%- else -%}

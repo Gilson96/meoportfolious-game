@@ -64,7 +64,6 @@ h3 {
 .pixel-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   padding: 12px 22px;
   background: var(--green);
   border: 0;
@@ -228,8 +227,7 @@ h3 {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 200px));
-  justify-content: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px 14px;
   margin: 0;
   padding: 0;
@@ -254,7 +252,6 @@ h3 {
 .product-card__image-wrap {
   display: flex;
   align-items: center;
-  justify-content: center;
   width: 100%;
   aspect-ratio: 1;
   background: radial-gradient(circle at 50% 40%, #fbf0d2, var(--parchment-dark));
@@ -308,7 +305,6 @@ h3 {
   text-decoration: none;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -383,7 +379,6 @@ h3 {
 .cart-modal__remove {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   width: 28px;
   height: 28px;
   padding: 0;
