@@ -20,8 +20,8 @@
       class="product-card__image"
       src="{{ preview_url }}"
       alt="{{ card_alt | escape }}"
-      width="128"
-      height="128"
+      width="256"
+      height="256"
       loading="lazy"
       {% if product.featured_image %}onerror="this.onerror=null;this.src='{{ product.featured_image | image_url: width: 300 }}'"{% endif %}
     >
