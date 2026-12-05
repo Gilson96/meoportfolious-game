@@ -97,10 +97,12 @@ export const usePhaserGameConfig = (
               (item) => item.sprite_key === equippedSlug
             ) ?? gameSession.inventory[0]
           game.registry.set("equippedItem", equippedItem)
-          // a pet bought earlier comes back with the player after a reload
+          // the pet in use comes back with the player after a reload
           game.registry.set(
             "ownedPet",
-            gameSession.inventory.findLast((item) => item.type === "pet") ?? null
+            gameSession.inventory.find(
+              (item) => item.type === "pet" && item.id === gameSession.equipped_pet_id
+            ) ?? null
           )
           game.registry.set("credits", gameSession.credits)
           game.registry.set("shops", shops)
@@ -148,6 +150,15 @@ export const usePhaserGameConfig = (
     gameRef.current?.events.emit("close-guidepost")
   }, [gameRef])
 
+  // the panel's Enter button: leave the panel and walk into that shop
+  const enterShopFromPanel = useCallback(
+    (shopKey: string) => {
+      setGuidepost(null)
+      gameRef.current?.events.emit("enter-shop", shopKey)
+    },
+    [gameRef]
+  )
+
   const closeArcade = useCallback(() => {
     setArcadeGame(null)
     gameRef.current?.events.emit("close-arcade")
@@ -156,6 +167,7 @@ export const usePhaserGameConfig = (
   return {
     guidepost,
     closeGuidepost,
+    enterShopFromPanel,
     arcadeGame,
     closeArcade,
     shopId,

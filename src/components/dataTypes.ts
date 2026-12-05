@@ -1,4 +1,5 @@
 export type ItemTypes = {
+  id?: number
   shop_id: number | null
   external_variant_id: number | null
   sprite_key: string
@@ -34,6 +35,7 @@ export type GameActionsTypes = {
 export type GameSessionInventoryTypes = {
   inventory: ItemTypes[]
   credits: number
+  equipped_pet_id?: number | null
   purchased?: string[]
 }
 
@@ -59,6 +61,7 @@ export type PlayerTypes = {
   texture: string
   frame: string
   isStatic?: boolean
+  colliderRadius?: number
 }
 
 export type ResourceTypes = {

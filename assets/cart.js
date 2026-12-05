@@ -128,12 +128,6 @@
           setMessage('You are already wearing this', 'error');
           return;
         }
-        if (result.status === 422 && result.data.message === 'You already own these items.') {
-          // Only reached for pets, which can be bought once.
-          isOwned = true;
-          setMessage('You already own this', 'error');
-          return;
-        }
         setMessage(errorText(result.status, result.data), 'error');
       })
       .catch(function () {
