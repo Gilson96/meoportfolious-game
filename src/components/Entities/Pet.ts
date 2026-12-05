@@ -1,8 +1,6 @@
 import Player, { WALK_DIRECTIONS } from './Player'
 
 const PET_SCALE = 0.7
-// before scaling: the body ends up PET_COLLIDER_RADIUS * PET_SCALE (~20px) wide, so the player keeps clear of the pet
-const PET_COLLIDER_RADIUS = 28
 
 // the pet starts walking once the player is this far away, and stops when it is this close
 const START_DISTANCE = 44
@@ -11,30 +9,27 @@ const STOP_DISTANCE = 40
 // so a pet trailing the player along a sector boundary doesn't flip direction every frame
 const FACING_MARGIN = 0.25
 
-// A pet is a Player that nobody steers: same body, collider, walk cycle and movement code, with
+// A pet is a Player that nobody steers: same body, walk cycle and movement code (but no collisions), with
 // follow() standing in for the keyboard.
 export default class Pet extends Player {
     private moving = false
 
     constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
-        super({ scene, x, y, texture, frame: 'south_frame_000', colliderRadius: PET_COLLIDER_RADIUS })
+        super({ scene, x, y, texture, frame: 'south_frame_000' })
         // a little slower than the player so it trails behind
         this.speed = 2.3
         // pets read bigger than the player, so shrink the sprite (and its collider with it)
         this.setScale(PET_SCALE)
         // after setScale: scaling a body recomputes its mass
-        // very heavy: the player can't push or slide the pet, but it still moves by velocity (like
-        // the player, so it keeps pace at any frame rate) and is stopped by walls and furniture
-        this.setMass(100_000)
+        // no collider: the pet collides with nothing (player, walls, furniture, shop zones). It still
+        // moves by velocity, like the player, so it keeps pace at any frame rate
+        this.setCollidesWith(0)
     }
 
-    // a hidden pet (left at home while the player is outside) must not block anything
+    // a hidden pet (left at home while the player is outside) just stops moving
     setVisible(value: boolean) {
         super.setVisible(value)
-        if (this.body) {
-            this.setSensor(!value)
-            if (!value) this.setVelocity(0, 0)
-        }
+        if (this.body && !value) this.setVelocity(0, 0)
         return this
     }
 
