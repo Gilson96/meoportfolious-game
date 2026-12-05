@@ -261,7 +261,9 @@ h3 {
   border-radius: 12px;
 }
 
-.product-card__image {
+.product-card__image,
+.main-product__image {
+  image-rendering: pixelated;
   width: 80%;
   height: 80%;
   object-fit: contain;
