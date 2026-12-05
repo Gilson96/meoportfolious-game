@@ -70,6 +70,12 @@ export const usePhaserGameConfig = (
       backgroundColor: "#333333",
       // pixel art is drawn by SmoothPixelPipeline (crisp pixels, soft seams), which samples LINEAR
       pixelArt: false,
+      render: {
+        // no multisampling: it costs GPU time on every pixel and does nothing for flat 2D sprites
+        antialiasGL: false,
+        // laptops with two GPUs run the game on the faster one
+        powerPreference: "high-performance",
+      },
       pipeline: { [SmoothPixelPipeline.KEY]: SmoothPixelPipeline } as unknown as Phaser.Types.Core.PipelineConfig,
       defaultPipeline: SmoothPixelPipeline.KEY,
       // mobile would otherwise swap in its own pipeline and lose the smoothing

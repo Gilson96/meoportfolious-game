@@ -33,7 +33,8 @@ export default class MainScene extends Phaser.Scene {
   signPrompt!: KeyPrompt
   readingSign = false
   shops: ShopEntry[] = []
-  map!: Phaser.Tilemaps.Tilemap
+  // the map's size, from the baked ground image
+  mapSize = { width: 0, height: 0 }
 
   constructor() {
     super("MainScene")
@@ -46,17 +47,17 @@ export default class MainScene extends Phaser.Scene {
     this.load.atlas("world", asset("World/world.png"), asset("World/world_atlas.json"))
     this.load.json("world-layout", asset("World/layout.json"))
     this.load.json("interiors", asset("Interiors/layout.json"))
-    this.load.image("concrete_grass", asset("Tiles/concrete_grass.png"))
-    this.load.tilemapTiledJSON("map", asset("Map/map.tmj"))
+    this.load.image("ground", asset("World/ground.webp"))
   }
 
   create() {
     const layout: WorldLayoutTypes = this.cache.json.get("world-layout")
 
-    const map = (this.map = this.make.tilemap({ key: "map" }))
-    map.createLayer("Base", map.addTilesetImage("concrete_grass")!, 0, 0)
+    // the ground is Map/map.tmj's tiles baked into one image (one quad instead of one per tile)
+    const ground = this.add.image(0, 0, "ground").setOrigin(0).setDepth(-1)
+    const { width, height } = (this.mapSize = { width: ground.width, height: ground.height })
     // solid walls just outside the map, so the player can never leave it
-    this.matter.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels, 64)
+    this.matter.world.setBounds(0, 0, width, height, 64)
 
     this.player = new Player(this, layout.spawn.x, layout.spawn.y, this.registry.get("equippedItem").sprite_key)
 
@@ -94,7 +95,7 @@ export default class MainScene extends Phaser.Scene {
     // old man fishing from a boat in the middle of the lake (decorative, not interactable)
     addFisherman(this, layout.fisherman.x, layout.fisherman.y)
 
-    this.cameras.main.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
+    this.cameras.main.setBounds(0, 0, width, height)
     this.cameras.main.startFollow(this.player, true)
     this.fitCameraToScreen()
     this.scale.on("resize", this.fitCameraToScreen, this)
@@ -217,7 +218,7 @@ export default class MainScene extends Phaser.Scene {
 
   fitCameraToScreen() {
     const { width, height } = this.scale.gameSize
-    this.cameras.main.setZoom(Math.max(width / this.map.widthInPixels, height / this.map.heightInPixels))
+    this.cameras.main.setZoom(Math.max(width / this.mapSize.width, height / this.mapSize.height))
   }
 
   update() {
