@@ -1,0 +1,28 @@
+import type Player from "../Entities/Player"
+
+// every texture, atlas and layout comes from meoportfolious-assets
+export const ASSETS_URL = import.meta.env.VITE_ASSETS_URL
+export const UI_DEPTH = 100_000
+export const FADE_MS = 250
+
+// a bobbing "i" over something the player can read
+export const addInfoBadge = (scene: Phaser.Scene, x: number, y: number, depth: number) => {
+  const badge = scene.add.image(x, y, "world", "info-badge").setDepth(depth)
+  scene.tweens.add({ targets: badge, y: y - 5, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" })
+}
+
+// stops the player and hands the keyboard to the page (panels, checkout, loading screen)
+export const setFrozen = (scene: Phaser.Scene, player: Player, frozen: boolean) => {
+  const keyboard = scene.input.keyboard!
+  if (frozen) {
+    keyboard.resetKeys()
+    keyboard.disableGlobalCapture()
+    player.setVelocity(0, 0)
+  } else {
+    keyboard.enableGlobalCapture()
+  }
+  keyboard.enabled = !frozen
+}
+
+export const addStaticRect = (scene: Phaser.Scene, { x, y, width, height }: { x: number; y: number; width: number; height: number }, isSensor = false) =>
+  scene.matter.add.rectangle(x + width / 2, y + height / 2, width, height, { isStatic: true, isSensor })

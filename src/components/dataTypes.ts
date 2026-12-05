@@ -9,17 +9,6 @@ export type ItemTypes = {
   type?: "outfit" | "pet"
 }
 
-export type ItemActionsTypes = {
-  updateShop_id: (shop_id: ItemTypes["shop_id"]) => void
-  updateExternal_variant_id: (
-    external_variant_id: ItemTypes["external_variant_id"]
-  ) => void
-  updateSprite_key: (sprite_key: ItemTypes["sprite_key"]) => void
-  updateTextureURL: (textureURL: ItemTypes["textureURL"]) => void
-  updateAtlasURL: (atlasURL: ItemTypes["atlasURL"]) => void
-  updateActive: (active: ItemTypes["active"]) => void
-}
-
 export type GameSessionTypes = {
   equipped_item_slug: string
   amountSpend: number
@@ -54,27 +43,11 @@ export type SessionIdActionsTypes = {
   ) => void
 }
 
-export type PlayerTypes = {
-  scene: Phaser.Scene
-  x: number
-  y: number
-  texture: string
-  frame: string
-  isStatic?: boolean
-  colliderRadius?: number
-}
+export type PointTypes = { x: number; y: number }
 
-export type ResourceTypes = {
-  frame: string
-  x: number
-  y: number
-  radius?: number
-  // raises the collider above the sprite's origin (in world pixels) without moving the sprite
-  colliderOffsetY?: number
-  collider?: { width: number; height: number }
-  ground?: boolean
-  scale?: number
-}
+export type RectTypes = PointTypes & { width: number; height: number }
+
+type SizeTypes = { width: number; height: number }
 
 export type ShopConfigTypes = {
   sprite_key: string
@@ -83,7 +56,7 @@ export type ShopConfigTypes = {
   provider: string
   shop_link: string
   password: string | null
-  position: { x: number; y: number }
+  position: PointTypes
 }
 
 export type ShopRowTypes = {
@@ -95,41 +68,70 @@ export type ShopTypes = ShopConfigTypes & {
   id: ShopRowTypes["id"]
 }
 
-export type RectTypes = {
-  x: number
-  y: number
-  width: number
-  height: number
-}
-
-export type InteriorItemTypes = {
-  frame: string
-  x: number
-  y: number
-  layer?: "wall" | "floor"
-  collider?: { width: number; height: number }
-}
-
 export type HousePanelTypes = "about"
 
 export type ArcadeGameTypes = "snake" | "tic-tac-toe" | "memory"
+
+// ---- layouts served by meoportfolious-assets (World/layout.json, Interiors/layout.json)
+
+export type ResourceTypes = PointTypes & {
+  frame: string
+  radius?: number
+  collider?: SizeTypes
+  // raises the collider above the sprite's feet (in world pixels) without moving the sprite
+  colliderOffsetY?: number
+  // ground decoration: no collider, always drawn under the player
+  ground?: boolean
+}
+
+export type AnimationTypes = {
+  frames: number
+  frameRate: number
+  // plays once, then rests on its first frame for a random time (ms)
+  rest: [number, number]
+  glow?: boolean
+}
+
+// a shop's extras, relative to its centre (its backend position)
+export type ShopLayoutTypes = {
+  offsetY?: number
+  // shops without an info board are entered with E: the id of their prompt (Source/prompts.json)
+  prompt?: string
+  // the info board's bottom-centre, and how close the player must be to read it
+  board?: PointTypes & { reach: number }
+  // only the door is solid (plus the wings), so the player can walk up to it
+  door?: PointTypes & { radius: number }
+  wings?: RectTypes[]
+}
+
+export type WorldLayoutTypes = {
+  spawn: PointTypes
+  fisherman: PointTypes
+  shops: Record<string, ShopLayoutTypes>
+  animations: Record<string, AnimationTypes>
+  resources: ResourceTypes[]
+}
 
 export type InteriorInteractionTypes = {
   kind: "checkout" | "play" | HousePanelTypes
   // which arcade machine a "play" interaction starts
   game?: ArcadeGameTypes
+  // its key prompt (Source/prompts.json), whose key also triggers it
+  hint: string
   area: RectTypes
-  prompt: { x: number; y: number; text: string }
+  prompt: PointTypes
 }
 
-export type InteriorResourcesTypes = {
-  room: string
-  items: InteriorItemTypes[]
-}
-
-export type ShopInteriorTypes = {
-  spawn: { x: number; y: number }
+export type InteriorLayoutTypes = {
+  spawn: PointTypes
   exit: RectTypes
-  interactions: InteriorInteractionTypes[]
   walls: RectTypes[]
+  interactions: InteriorInteractionTypes[]
+  // drawn y-sorted with the player; the wall and floor decor is baked into the room image
+  furniture: (PointTypes & { frame: string; collider?: SizeTypes })[]
+  // a bobbing "i" above something to read
+  badge?: PointTypes
+  // My House only: where a pet left at home rests, and where the L prompt sits
+  petRest?: PointTypes
+  petPrompt?: PointTypes
 }

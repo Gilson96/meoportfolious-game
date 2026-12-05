@@ -11,6 +11,7 @@ import { useGetGameSession, useGetShop } from "./useGetQueries"
 import { useGameSession, useSessionId } from "./store"
 import type { ArcadeGameTypes, HousePanelTypes, ShopTypes } from "../dataTypes"
 import StoreScene from "../MainScene/ShopScene"
+import SmoothPixelPipeline from "../MainScene/SmoothPixelPipeline"
 
 export const useSaveGameSession = () => {
   const { mutate, isError } = usePostGameSession()
@@ -67,69 +68,51 @@ export const usePhaserGameConfig = (
       type: Phaser.AUTO,
       loader: { crossOrigin: "anonymous" },
       backgroundColor: "#333333",
+      // pixel art is drawn by SmoothPixelPipeline (crisp pixels, soft seams), which samples LINEAR
       pixelArt: false,
+      pipeline: { [SmoothPixelPipeline.KEY]: SmoothPixelPipeline } as unknown as Phaser.Types.Core.PipelineConfig,
+      defaultPipeline: SmoothPixelPipeline.KEY,
+      // mobile would otherwise swap in its own pipeline and lose the smoothing
+      autoMobilePipeline: false,
       scene: [MainScene, StoreScene],
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-      },
+      scale: { mode: Phaser.Scale.RESIZE },
       parent: containerRef.current,
       physics: {
         default: "matter",
-        matter: {
-          // debug: true,
-          gravity: { x: 0, y: 0 },
-        },
+        matter: { gravity: { x: 0, y: 0 } },
       },
       plugins: {
-        scene: [
-          {
-            plugin: PhaserMatterCollisionPlugin,
-            key: "matterCollision",
-            mapping: "matterCollision",
-          },
-        ],
+        scene: [{ plugin: PhaserMatterCollisionPlugin, key: "matterCollision", mapping: "matterCollision" }],
       },
       callbacks: {
         preBoot: (game) => {
           const equippedSlug = useGameSession.getState().equipped_item_slug
-          const equippedItem =
-            gameSession.inventory.find(
-              (item) => item.sprite_key === equippedSlug
-            ) ?? gameSession.inventory[0]
+          const equippedItem = gameSession.inventory.find((item) => item.sprite_key === equippedSlug) ?? gameSession.inventory[0]
           game.registry.set("equippedItem", equippedItem)
           // the pet in use comes back with the player after a reload
-          game.registry.set(
-            "ownedPet",
-            gameSession.inventory.find(
-              (item) => item.type === "pet" && item.id === gameSession.equipped_pet_id
-            ) ?? null
-          )
+          const ownedPet = gameSession.inventory.find((item) => item.type === "pet" && item.id === gameSession.equipped_pet_id)
+          game.registry.set("ownedPet", ownedPet ?? null)
           game.registry.set("credits", gameSession.credits)
           game.registry.set("shops", shops)
         },
       },
     })
     gameRef.current = game
-    game.events.on("open-shop-session", (id: ShopTypes["id"]) => setShopId(id))
-    game.events.on("close-shop-session", () => setShopId(null))
-    game.events.on("open-panel", (kind: HousePanelTypes) => setPanel(kind))
-    game.events.on("open-guidepost", (key: string) => setGuidepost(key))
-    game.events.on("load-progress", setProgress)
-    game.events.once("scene-ready", () => setReady(true))
-    game.events.on("arcade-play", (name: ArcadeGameTypes) => setArcadeGame(name))
-    game.events.on("checkout-open", () => setCheckout("open"))
-    game.events.on("checkout-closed", () => setCheckout("closed"))
+    const handlers: Record<string, (...args: never[]) => void> = {
+      "open-shop-session": setShopId,
+      "close-shop-session": () => setShopId(null),
+      "open-panel": setPanel,
+      "open-guidepost": setGuidepost,
+      "load-progress": setProgress,
+      "scene-ready": () => setReady(true),
+      "arcade-play": setArcadeGame,
+      "checkout-open": () => setCheckout("open"),
+      "checkout-closed": () => setCheckout("closed"),
+    }
+    Object.entries(handlers).forEach(([event, handler]) => game.events.on(event, handler))
 
     return () => {
-      game.events.off("open-shop-session")
-      game.events.off("close-shop-session")
-      game.events.off("open-panel")
-      game.events.off("open-guidepost")
-      game.events.off("load-progress")
-      game.events.off("scene-ready")
-      game.events.off("arcade-play")
-      game.events.off("checkout-open")
-      game.events.off("checkout-closed")
+      Object.entries(handlers).forEach(([event, handler]) => game.events.off(event, handler))
       game.destroy(true)
       gameRef.current = null
     }

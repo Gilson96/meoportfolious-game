@@ -3,7 +3,6 @@ import { isAxiosError } from "axios"
 import type {
   GameSessionInventoryTypes,
   GameSessionTypes,
-  ItemTypes,
   ShopRowTypes,
   ShopTypes,
 } from "../dataTypes"
@@ -23,14 +22,7 @@ export const useGetGameSession = () => {
     queryFn: () =>
       instance
         .get(`/game-session`)
-        .then((res) => ({
-          ...res.data,
-          inventory: res.data.inventory.map((item: ItemTypes) => ({
-            ...item,
-            textureURL: item.textureURL,
-            atlasURL: item.atlasURL,
-          })),
-        }))
+        .then((res) => res.data)
         .catch((err) => {
           const { gameSessionId: current, updateGameSessionId } =
             useSessionId.getState()
@@ -51,12 +43,7 @@ export const useGetShop = () => {
       queryKey: ["shop"],
       queryFn: () =>
         instance.get(`/shop`).then((res) =>
-          res.data.map(({ id, config }: ShopRowTypes): ShopTypes => ({
-            ...config,
-            id,
-            textureURL: config.textureURL,
-            atlasURL: config.atlasURL,
-          }))
+          res.data.map(({ id, config }: ShopRowTypes): ShopTypes => ({ ...config, id }))
         ),
     }
   )

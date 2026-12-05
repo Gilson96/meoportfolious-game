@@ -1,7 +1,5 @@
 import Player, { WALK_DIRECTIONS } from './Player'
 
-const PET_SCALE = 0.7
-
 // the pet starts walking once the player is this far away, and stops when it is this close
 const START_DISTANCE = 44
 const STOP_DISTANCE = 40
@@ -15,12 +13,9 @@ export default class Pet extends Player {
     private moving = false
 
     constructor(scene: Phaser.Scene, x: number, y: number, texture: string) {
-        super({ scene, x, y, texture, frame: 'south_frame_000' })
+        super(scene, x, y, texture)
         // a little slower than the player so it trails behind
         this.speed = 2.3
-        // pets read bigger than the player, so shrink the sprite (and its collider with it)
-        this.setScale(PET_SCALE)
-        // after setScale: scaling a body recomputes its mass
         // no collider: the pet collides with nothing (player, walls, furniture, shop zones). It still
         // moves by velocity, like the player, so it keeps pace at any frame rate
         this.setCollidesWith(0)
