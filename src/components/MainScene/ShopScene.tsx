@@ -2,6 +2,7 @@ import type PhaserMatterCollisionPlugin from "phaser-matter-collision-plugin"
 import Player from "../Entities/Player"
 import type MainScene from "./MainScene"
 import Pet from "../Entities/Pet"
+import KeyPrompt from "../Entities/KeyPrompt"
 import type {
   InteriorInteractionTypes,
   ItemTypes,
@@ -15,6 +16,12 @@ import { interiorResourcesData } from "./resourcesData"
 import { shopInteriors } from "./shopInteriors"
 
 const FADE_MS = 250
+// A bobbing "i" above something the player can read: the desk in My House
+const INFO_BADGES: Record<string, { x: number; y: number }> = {
+  my_house: { x: 56, y: 255 },
+}
+// where a pet left at home rests inside My House, next to the bed
+const PET_REST = { x: 365, y: 232 }
 
 export default class StoreScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
@@ -23,7 +30,13 @@ export default class StoreScene extends Phaser.Scene {
   resources!: InteriorResourcesTypes
   player!: Player
   pet: Pet | null = null
+  // a pet left at home lies in My House instead of following the player
+  petResting = false
+  leavePetPrompt: KeyPrompt | null = null
+  callPetPrompt: KeyPrompt | null = null
+  // plain text is kept only for the status messages (no credits, checkout loading)
   prompt!: Phaser.GameObjects.Text
+  keyPrompts = new Map<InteriorInteractionTypes, KeyPrompt>()
   active: InteriorInteractionTypes | null = null
   state: "walking" | "panel" | "checkout" | "arcade" | "leaving" = "walking"
   checkoutPopup: Window | null = null
@@ -40,6 +53,10 @@ export default class StoreScene extends Phaser.Scene {
     this.state = "walking"
     this.checkoutPopup = null
     this.pet = null
+    this.petResting = false
+    this.leavePetPrompt = null
+    this.callPetPrompt = null
+    this.keyPrompts = new Map()
   }
 
   create() {
@@ -48,8 +65,10 @@ export default class StoreScene extends Phaser.Scene {
 
     this.add.image(0, 0, "resources", room).setOrigin(0)
     items.forEach(({ frame, x, y, layer, collider }) => {
+      // a few pieces are standalone images (see FURNITURE in MainScene) instead of atlas frames
+      const standalone = this.textures.exists(frame)
       this.add
-        .image(x, y, "resources", frame)
+        .image(x, y, standalone ? frame : "resources", standalone ? undefined : frame)
         .setOrigin(0.5, 1)
         .setDepth(layer === "wall" ? 1 : layer === "floor" ? 2 : y)
       if (collider)
@@ -60,6 +79,19 @@ export default class StoreScene extends Phaser.Scene {
         })
     })
     walls.forEach((rect) => this.addRect(rect))
+
+    const badge = INFO_BADGES[this.shop.sprite_key]
+    if (badge) {
+      const icon = this.add.image(badge.x, badge.y, "info-badge").setDepth(99_999)
+      this.tweens.add({
+        targets: icon,
+        y: icon.y - 5,
+        duration: 700,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      })
+    }
 
     this.player = new Player({
       scene: this,
@@ -76,8 +108,20 @@ export default class StoreScene extends Phaser.Scene {
     }) as Record<string, Phaser.Input.Keyboard.Key>
     this.setFrozen(false)
 
+    // A pet left at home only shows up in My House, where it can be called back with L. In every
+    // other shop it stays home.
     const mainPet = (this.scene.get("MainScene") as MainScene).pet
-    if (mainPet) this.addPet({ sprite_key: mainPet.texture.key } as ItemTypes)
+    const isHouse = this.shop.sprite_key === "my_house"
+    const petAtHome = this.registry.get("petAtHome") === true
+    if (mainPet && (!petAtHome || isHouse)) {
+      this.addPet({ sprite_key: mainPet.texture.key } as ItemTypes)
+      if (petAtHome) this.restPet()
+    }
+    if (mainPet && isHouse) {
+      this.leavePetPrompt = new KeyPrompt(this, "L", "Leave pet at home").place(256, 316).setDepth(100_000)
+      this.callPetPrompt = new KeyPrompt(this, "L", "Call pet back").place(256, 316).setDepth(100_000)
+      this.input.keyboard!.on("keydown-L", this.togglePetAtHome, this)
+    }
 
     this.onOverlap(this.addRect(exit, true), () => this.leaveShop())
 
@@ -91,7 +135,16 @@ export default class StoreScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(100_000)
       .setVisible(false)
-    interactions.forEach((interaction) =>
+    interactions.forEach((interaction) => {
+      // "Press O to read about me" becomes a keycap prompt like the ones outside
+      const [, key, action] = interaction.prompt.text.match(/^Press (\S+) to (.+)$/)!
+      const label = action.charAt(0).toUpperCase() + action.slice(1)
+      this.keyPrompts.set(
+        interaction,
+        new KeyPrompt(this, key, label)
+          .place(interaction.prompt.x, interaction.prompt.y)
+          .setDepth(100_000)
+      )
       this.onOverlap(
         this.addRect(interaction.area, true),
         () => {
@@ -101,11 +154,11 @@ export default class StoreScene extends Phaser.Scene {
         () => {
           if (this.active === interaction) {
             this.active = null
-            this.prompt.setVisible(false)
+            this.hidePrompts()
           }
         }
       )
-    )
+    })
     this.input.keyboard!.on("keydown-O", this.interact, this)
     this.input.keyboard!.on("keydown-P", this.play, this)
     this.game.events.on("close-panel", this.closePanel, this)
@@ -137,6 +190,23 @@ export default class StoreScene extends Phaser.Scene {
 
   addPet(pet: ItemTypes) {
     this.pet = new Pet(this, this.player.x + 30, this.player.y, pet.sprite_key)
+  }
+
+  restPet() {
+    this.petResting = true
+    this.pet?.setPosition(PET_REST.x, PET_REST.y)
+  }
+
+  // L inside My House: leave the pet resting here, or call it back to follow the player
+  togglePetAtHome() {
+    if (this.state !== "walking" || !this.pet) return
+    const petAtHome = !(this.registry.get("petAtHome") === true)
+    this.registry.set("petAtHome", petAtHome)
+    if (petAtHome) this.restPet()
+    else {
+      this.petResting = false
+      this.pet.setPosition(this.player.x + 30, this.player.y)
+    }
   }
 
   closeCheckout = () => {
@@ -177,12 +247,23 @@ export default class StoreScene extends Phaser.Scene {
 
   showPrompt() {
     if (!this.active || this.state !== "walking") return
-    const { kind, prompt } = this.active
-    const text =
-      kind === "checkout" && !this.hasCredits()
-        ? "You have no credits to checkout"
-        : prompt.text
-    this.prompt.setPosition(prompt.x, prompt.y).setText(text).setVisible(true)
+    if (this.active.kind === "checkout" && !this.hasCredits()) {
+      this.showMessage("You have no credits to checkout")
+      return
+    }
+    this.keyPrompts.get(this.active)?.showAt(this.active.prompt.x, this.active.prompt.y)
+  }
+
+  showMessage(text: string) {
+    if (!this.active) return
+    this.keyPrompts.get(this.active)?.hide()
+    const { x, y } = this.active.prompt
+    this.prompt.setPosition(x, y).setText(text).setVisible(true)
+  }
+
+  hidePrompts() {
+    this.prompt.setVisible(false)
+    this.keyPrompts.forEach((keyPrompt) => keyPrompt.hide())
   }
 
   interact() {
@@ -202,7 +283,7 @@ export default class StoreScene extends Phaser.Scene {
     if (!this.hasCredits()) return
     const sessionId = useSessionId.getState().shopSessionId
     if (!sessionId) {
-      this.prompt.setText("Checkout is loading, try again")
+      this.showMessage("Checkout is loading, try again")
       return
     }
     const { availWidth, availHeight } = window.screen
@@ -256,7 +337,7 @@ export default class StoreScene extends Phaser.Scene {
       keyboard.resetKeys()
       keyboard.disableGlobalCapture()
       this.player.setVelocity(0, 0)
-      this.prompt.setVisible(false)
+      this.hidePrompts()
     } else {
       keyboard.enableGlobalCapture()
     }
@@ -282,6 +363,11 @@ export default class StoreScene extends Phaser.Scene {
 
   update() {
     if (this.state === "walking") this.player.update()
-    this.pet?.follow(this.player)
+    if (!this.petResting) this.pet?.follow(this.player)
+
+    const petAtHome = this.registry.get("petAtHome") === true
+    const canToggle = this.state === "walking"
+    this.leavePetPrompt?.setShown(canToggle && !petAtHome)
+    this.callPetPrompt?.setShown(canToggle && petAtHome)
   }
 }
