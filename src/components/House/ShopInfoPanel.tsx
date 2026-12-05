@@ -1,3 +1,5 @@
+import { DoorOpen } from "lucide-react"
+import { useEffect } from "react"
 import { HousePanel } from "./HousePanel"
 import { SkillIcon } from "./SkillIcon"
 import { shopInfo } from "./shopInfo"
@@ -8,13 +10,27 @@ const sectionTitle =
 export function ShopInfoPanel({
   shopKey,
   onClose,
+  onEnter,
 }: {
   shopKey: string
   onClose: () => void
+  onEnter: () => void
 }) {
   const info = shopInfo[shopKey]
+
+  // Enter walks into the shop (a focused button already handles Enter natively)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.repeat) return
+      if ((e.target as HTMLElement | null)?.closest("button, a")) return
+      onEnter()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onEnter])
+
   if (!info) return null
-  const { title, tagline, pitch, why, built, skills } = info
+  const { title, tagline, pitch, built, skills } = info
 
   return (
     <HousePanel title={title} onClose={onClose}>
@@ -25,13 +41,6 @@ export function ShopInfoPanel({
           </p>
           <p className="text-sm leading-relaxed">{pitch}</p>
         </header>
-
-        {why && (
-          <section className="flex flex-col gap-2">
-            <h4 className={sectionTitle}>Why I built it</h4>
-            <p className="text-sm leading-relaxed">{why}</p>
-          </section>
-        )}
 
         <section className="flex flex-col gap-3">
           <h4 className={sectionTitle}>
@@ -51,7 +60,6 @@ export function ShopInfoPanel({
 
         {skills && (
           <section className="flex flex-col gap-3">
-            <h4 className={sectionTitle}>Skills shown</h4>
             <ul className="flex flex-wrap gap-2">
               {skills.map((skill) => (
                 <li
@@ -64,6 +72,14 @@ export function ShopInfoPanel({
             </ul>
           </section>
         )}
+
+        <button
+          type="button"
+          onClick={onEnter}
+          className="inline-flex w-max items-center gap-2 rounded border-2 border-[#2b1a10] bg-[#4a8a57] px-4 py-2 font-pixel text-sm font-bold text-[#f6e7c8] uppercase shadow-[0_3px_0_#2b1a10] hover:bg-[#559863] focus-visible:ring-2 focus-visible:ring-[#f6c445] focus-visible:outline-none active:translate-y-px"
+        >
+          <DoorOpen className="size-4" strokeWidth={2.5} /> Enter {title}
+        </button>
       </article>
     </HousePanel>
   )
