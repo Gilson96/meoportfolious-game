@@ -71,8 +71,9 @@ export default class MainScene extends Phaser.Scene {
       if (!board) return []
       const x = shop.anchor.x + board.x
       const y = shop.anchor.y + board.y
-      const image = this.add.image(x, y, "world", `board-${data.sprite_key}`).setDepth(y)
-      addInfoBadge(this, x, y - image.displayHeight - 8, y + 1)
+      const depth = Math.max(y, shop.depth + 1)
+      const image = this.add.image(x, y, "world", `board-${data.sprite_key}`).setDepth(depth)
+      addInfoBadge(this, x, y - image.displayHeight - 8, depth + 1)
       return [{ x, y, reach: board.reach, shopKey: data.sprite_key }]
     })
     this.signPrompt = addPrompt(this, "read-board", 0, 0, () => readSign())
