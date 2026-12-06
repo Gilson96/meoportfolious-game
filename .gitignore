@@ -26,3 +26,11 @@ dist-ssr
 
 # Local Netlify folder
 .netlify
+
+# Local Cloudflare and Shopify CLI folders
+.wrangler
+.shopify
+
+# Not game code: docs and Claude settings
+docs/
+.claude/
