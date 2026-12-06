@@ -1,5 +1,4 @@
 export const moreAboutMe = [
-  "I started teaching myself JavaScript, then joined a coding bootcamp before landing my first developer job. Learning it the slow way made me patient with problems and good at breaking big ones into small steps.",
   "I built this game because a CV is a flat list and I wanted people to meet me in a more fun way. If you've wandered in out of curiosity, welcome! Explore the town, step inside the houses, and say hello on the contact board.",
 ]
 
