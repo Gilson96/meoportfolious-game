@@ -18,7 +18,6 @@ export function App() {
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)
-  const [isTouch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const finishLoading = useCallback(() => {
     setLoadingDone(true)
     gameRef.current?.events.emit('loading-done')
@@ -51,7 +50,7 @@ export function App() {
       <div ref={containerRef} className="h-full w-full" />
       <GameSessionEvents onUpdate={onPurchase} onPet={onPet} />
       {loadingDone && <CreditsHud />}
-      {loadingDone && isTouch && <VirtualJoystick />}
+      {loadingDone && <VirtualJoystick />}
       {arcadeGame && <ArcadeOverlay game={arcadeGame} onClose={closeArcade} />}
       {(checkout === 'open' || checkout === 'receiving') && (
         <div
