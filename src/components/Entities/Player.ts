@@ -1,4 +1,5 @@
 import type { ItemTypes, WalkKeysTypes } from "../dataTypes"
+import { joystickDirection } from "../Hooks/joystick"
 
 export const WALK_DIRECTIONS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
 
@@ -41,7 +42,9 @@ export default class Player extends Phaser.Physics.Matter.Sprite {
 
   update() {
     const { left, right, up, down } = this.inputKeys
-    this.move(new Phaser.Math.Vector2(Number(right.isDown) - Number(left.isDown), Number(down.isDown) - Number(up.isDown)))
+    const direction = new Phaser.Math.Vector2(Number(right.isDown) - Number(left.isDown), Number(down.isDown) - Number(up.isDown))
+    if (direction.lengthSq() === 0 && this.scene.input.keyboard!.enabled) direction.set(joystickDirection.x, joystickDirection.y)
+    this.move(direction)
   }
 
   protected move(direction: Phaser.Math.Vector2) {

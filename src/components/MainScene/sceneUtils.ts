@@ -27,9 +27,14 @@ export const addStaticRect = (scene: Phaser.Scene, { x, y, width, height }: Rect
 
 export const uiMeta = (scene: Phaser.Scene) => (scene.textures.get("world").customData as WorldAtlasDataTypes).ui
 
-export const addPrompt = (scene: Phaser.Scene, id: string, x = 0, y = 0) => {
+export const addPrompt = (scene: Phaser.Scene, id: string, x = 0, y = 0, onTap?: () => void) => {
   const name = `prompt-${id}`
-  return scene.add.sprite(x, y, "world", `${name}-0`).setName(name).setScale(uiMeta(scene).scale).setDepth(UI_DEPTH).setVisible(false)
+  const prompt = scene.add.sprite(x, y, "world", `${name}-0`).setName(name).setScale(uiMeta(scene).scale).setDepth(UI_DEPTH).setVisible(false)
+  if (onTap)
+    prompt.setInteractive({ useHandCursor: true }).on("pointerdown", () => {
+      if (prompt.visible) onTap()
+    })
+  return prompt
 }
 
 export const setPromptShown = (prompt: Phaser.GameObjects.Sprite | null | undefined, shown: boolean) => {

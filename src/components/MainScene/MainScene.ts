@@ -51,7 +51,10 @@ export default class MainScene extends Phaser.Scene {
     this.shops = shopsData.map((data) => {
       const config = layout.shops[data.sprite_key] ?? {}
       const shop = new Shop(this, data, config)
-      const prompt = config.prompt ? addPrompt(this, config.prompt, shop.anchor.x, shop.anchor.y + 8) : null
+      const onTap = () => {
+        if (this.input.keyboard!.enabled) enterShop(entry)
+      }
+      const prompt = config.prompt ? addPrompt(this, config.prompt, shop.anchor.x, shop.anchor.y + 8, onTap) : null
       const entry: ShopEntryTypes = { shop, data, prompt, touched: false }
       const touch = (touched: boolean) => () => {
         entry.touched = touched
@@ -72,7 +75,7 @@ export default class MainScene extends Phaser.Scene {
       addInfoBadge(this, x, y - image.displayHeight - 8, shop.depth + 2)
       return [{ x, y, reach: board.reach, shopKey: data.sprite_key }]
     })
-    this.signPrompt = addPrompt(this, "read-board")
+    this.signPrompt = addPrompt(this, "read-board", 0, 0, () => readSign())
 
     layout.resources.forEach(({ frame, x, y, radius, collider, colliderOffsetY = 0, ground, depth, blend }) => {
       const anim = this.anims.get(frame)

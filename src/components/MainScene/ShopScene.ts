@@ -76,8 +76,8 @@ export default class StoreScene extends Phaser.Scene {
       if (petAtHome) this.restPet()
     }
     if (mainPet && petRest && petPrompt) {
-      this.leavePetPrompt = addPrompt(this, "leave-pet", petPrompt.x, petPrompt.y)
-      this.callPetPrompt = addPrompt(this, "call-pet", petPrompt.x, petPrompt.y)
+      this.leavePetPrompt = addPrompt(this, "leave-pet", petPrompt.x, petPrompt.y, () => this.togglePetAtHome())
+      this.callPetPrompt = addPrompt(this, "call-pet", petPrompt.x, petPrompt.y, () => this.togglePetAtHome())
       this.input.keyboard!.on("keydown-L", this.togglePetAtHome, this)
     }
 
@@ -90,7 +90,10 @@ export default class StoreScene extends Phaser.Scene {
       .setVisible(false)
     interactions.forEach((interaction) => {
       const { hint, prompt, area } = interaction
-      this.keyPrompts.set(interaction, addPrompt(this, hint, prompt.x, prompt.y))
+      const onTap = () => {
+        if (this.active === interaction) this.activate()
+      }
+      this.keyPrompts.set(interaction, addPrompt(this, hint, prompt.x, prompt.y, onTap))
       this.onOverlap(
         addStaticRect(this, area, true),
         () => {
@@ -206,7 +209,12 @@ export default class StoreScene extends Phaser.Scene {
   }
 
   interact(event: KeyboardEvent) {
-    if (!this.active || this.state !== "walking" || event.key.toUpperCase() !== uiMeta(this).promptKeys[this.active.hint]) return
+    if (!this.active || event.key.toUpperCase() !== uiMeta(this).promptKeys[this.active.hint]) return
+    this.activate()
+  }
+
+  activate() {
+    if (!this.active || this.state !== "walking") return
     const { kind, game } = this.active
 
     if (kind === "play") {

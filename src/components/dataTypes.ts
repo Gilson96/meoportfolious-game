@@ -224,3 +224,5 @@ export type SpeechBubbleOptionsTypes = {
   lingerMs?: number
   onClose?: () => void
 }
+
+export type JoystickDirectionTypes = { x: number; y: number }
