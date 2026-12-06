@@ -1,11 +1,12 @@
 export const moreAboutMe = [
-  "I'm based in Liverpool and work as a software engineer at Clearer.io (Reviews.io), building and fixing features across React, Node.js and Laravel in an Agile team. That covers everything from review widgets to REST APIs and shop integrations, always with careful testing before anything ships.",
-  "I came into the industry through the Northcoders bootcamp and a lot of building on my own. This game is my way of showing what I can do: I wanted a portfolio people could explore instead of scroll.",
+  "I'm from Liverpool, and I came to software by a longer route than most. I studied computing, then spent time teaching myself and joined a coding bootcamp before landing my first developer job. Learning it the slow way made me patient with problems and good at breaking big ones into small steps.",
+  "I'm happiest when I'm working something out: finding out why something broke, or discovering a simpler way to do it. I care about the little details that make software feel good, like a button that responds, a page that works on a phone, or an error message that actually helps.",
+  "I built this game because a CV is a flat list and I wanted people to meet me in a more fun way. If you've wandered in out of curiosity, welcome! Explore the town, step inside the houses, and say hello on the contact board.",
 ]
 
 export const aboutTheGame = [
-  "The world is drawn by Phaser 3, a WebGL game engine, and everything around it is React. Phaser owns the town, the shops, the characters and the collisions (using Matter physics). React owns everything you read and click, like this panel, and the two talk through game events, so a panel opens the moment you walk up to a building.",
-  "To keep pixel art sharp at any screen size, I wrote a small custom shader that smooths texture edges as the camera zooms, and the canvas resizes with the window. Furniture and characters are sorted by their position, so you walk behind a table and in front of a chair.",
-  "The art was made with PixelLab and packed into texture atlases, and the game loads behind a progress screen. Town layouts and speech lines live in JSON files rather than in the code, so changing the world is mostly editing data.",
-  "State is kept with Zustand and server data with TanStack Query. You can play with the keyboard or the on-screen joystick, so it works on a phone too. It's written in TypeScript, styled with Tailwind CSS and shadcn/ui, built with Vite and hosted on Cloudflare Pages.",
+  "Meoportfolious is a tiny town you walk around instead of a page you scroll. Every house holds a piece of my story, and the shops let you change how your character looks and pick up a pet that follows you around.",
+  "The world runs on Phaser, a free toolkit for making games that play right in your web browser. It takes care of the walking, the bumping into things and the animation, so there's nothing to download or install.",
+  "All the pixel art, from the characters and buildings to the pets and scenery, was made with PixelLab, an AI tool for creating pixel art. I described what I wanted, chose the results I liked best and arranged them into one town.",
+  "It works on a phone too, with an on-screen joystick for walking around.",
 ]
