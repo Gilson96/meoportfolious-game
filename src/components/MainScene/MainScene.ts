@@ -167,7 +167,6 @@ export default class MainScene extends Phaser.Scene {
     const text = (this.cache.json.get("speech") as SpeechTypes | undefined)?.welcome
     if (!text) return
 
-    this.freezePlayer()
     this.time.delayedCall(WELCOME_DELAY_MS, () => {
       this.welcome = new SpeechBubble({
         scene: this,
@@ -176,7 +175,6 @@ export default class MainScene extends Phaser.Scene {
         depth: UI_DEPTH,
         onClose: () => {
           this.welcome = null
-          this.unfreezePlayer()
         },
       })
     })
