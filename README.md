@@ -27,11 +27,21 @@ Browser (React + Phaser)  --/api-->  Laravel API  <--webhooks--  Shopify and oth
 ## Features
 
 - Top-down town and shop interiors built with Phaser 3 and Matter physics, with collisions, y-sorted furniture, animated scenery and key prompts.
-- An "About me", contact form and info boards rendered as React panels on top of the canvas.
+- An "About me" panel, a contact form and info boards rendered as React panels on top of the canvas. All of their text comes from the backend API, and the "About the game" cards load their logos from the assets repo.
 - Buyable outfits and pets that follow the player.
 - Credit balance that updates live from the server.
 - Arcade mini-games (Snake, Tic-tac-toe, Memory) opened in an overlay.
 - Loading screen with progress, and error handling for rejected or expired sessions.
+
+## How the world was made
+
+| Tool | Role |
+|---|---|
+| [PixelLab](https://www.pixellab.ai) | Characters, buildings, pets and scenery were generated one by one with this AI pixel art tool |
+| [Tiled](https://www.mapeditor.org) | The town layout and maps |
+| [Phaser](https://phaser.io) | The game world: movement, collisions and animations |
+
+React hosts the Phaser game and owns the app state and browser sessions. The Laravel backend stores the shop catalogue and the game and shop sessions, verifies Shopify order webhooks, processes them in a queued job and pushes the purchase to the game over Reverb.
 
 ## Tech stack
 
@@ -55,6 +65,10 @@ npm run dev
 ```
 
 The dev server runs on http://localhost:5175. Requests to `/api` are proxied to the backend set in `vite.config.ts`, so no CORS setup is needed.
+
+### Content
+
+No copy is hardcoded in the frontend. The About panel (intro, "About the game" sections and skills) comes from `GET /api/about-me`, seeded in the backend by `AboutMeSeeder`. Card and skill images load from the assets repo: `UI/about-game/{icon}.png` and `UI/skills/{icon}.svg`. To change the text, edit the seeder and re-run it. To change an image, add it to the assets repo.
 
 ### Environment variables
 
@@ -87,7 +101,7 @@ src/
     MainScene/                Phaser scenes: the town and the shop interiors
     Entities/                 Player, pet, shops and resources
     Hooks/                    Game config, session store, API queries, Echo
-    House/                    About, contact and credits panels
+    House/                    About (including the About the game cards), contact and credits panels
     Loading/                  Loading screen
     ui/                       shadcn/ui components
 functions/api/                Cloudflare Pages Function (API proxy)
