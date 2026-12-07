@@ -101,5 +101,5 @@ The site is deployed on Cloudflare Pages. `functions/api/[[path]].ts` proxies `/
 
 ## Author
 
-Gilson de Almeida, Software Engineer based in Liverpool.
+Gilson de Almeida, Software Engineer based in UK.
 [LinkedIn](https://www.linkedin.com/in/gilson-de-almeida) | [GitHub](https://github.com/Gilson96)
