@@ -1,19 +1,28 @@
 import type { AboutPanelPropsTypes } from "../dataTypes"
 import { useQuery } from "@tanstack/react-query"
-import { Download } from "lucide-react"
+import { GitBranch, Users } from "lucide-react"
 import { memo } from "react"
-import { asset } from "../MainScene/sceneUtils"
 import { aboutMeQuery } from "../Hooks/useGetQueries"
 import { HousePanel, PanelStatus } from "./HousePanel"
-import { aboutTheGame, moreAboutMe } from "./aboutContent"
+import { AboutGameSection } from "./AboutGameSection"
 import { SkillIcon } from "./SkillIcon"
 
-const CV_PATH = "Documents/Gilson_de_Almeida_CV.pdf"
+// Placeholder icons: swap for the real LinkedIn and GitHub logos later.
+const contactLinks = [
+  {
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/in/gilson-de-almeida",
+    Icon: Users,
+  },
+  { name: "GitHub", url: "https://github.com/Gilson96", Icon: GitBranch },
+]
 
 const sectionTitle =
   "font-pixel text-lg font-medium uppercase tracking-wide text-[#7a4a2a]"
 
-export const AboutPanel = memo(function AboutPanel({ onClose }: AboutPanelPropsTypes) {
+export const AboutPanel = memo(function AboutPanel({
+  onClose,
+}: AboutPanelPropsTypes) {
   const { data: aboutMe, isError } = useQuery(aboutMeQuery)
   if (!aboutMe)
     return (
@@ -21,8 +30,7 @@ export const AboutPanel = memo(function AboutPanel({ onClose }: AboutPanelPropsT
         <PanelStatus failed={isError} />
       </HousePanel>
     )
-  const { name, role, about, skills } = aboutMe
-  const cvUrl = aboutMe.cv_url ?? asset(CV_PATH)
+  const { name, role, about, skills, about_the_game: aboutTheGame } = aboutMe
 
   return (
     <HousePanel title="About Me" onClose={onClose} size="lg">
@@ -39,21 +47,14 @@ export const AboutPanel = memo(function AboutPanel({ onClose }: AboutPanelPropsT
 
         <section className="flex flex-col gap-3">
           <h4 className={sectionTitle}>About me</h4>
-          {[...about, ...moreAboutMe].map((paragraph) => (
+          {about.map((paragraph) => (
             <p key={paragraph} className="max-w-prose text-sm leading-relaxed">
               {paragraph}
             </p>
           ))}
         </section>
 
-        <section className="flex flex-col gap-3">
-          <h4 className={sectionTitle}>About the game</h4>
-          {aboutTheGame.map((paragraph) => (
-            <p key={paragraph} className="max-w-prose text-sm leading-relaxed">
-              {paragraph}
-            </p>
-          ))}
-        </section>
+        <AboutGameSection data={aboutTheGame} sectionTitle={sectionTitle} />
 
         <section className="flex flex-col gap-3">
           <h4 className={sectionTitle}>Skills</h4>
@@ -64,22 +65,31 @@ export const AboutPanel = memo(function AboutPanel({ onClose }: AboutPanelPropsT
                 className="flex min-w-0 items-center gap-2 rounded border-2 border-[#2b1a10] bg-[#fff8e8] p-2 sm:gap-3"
               >
                 <SkillIcon icon={icon} className="size-8 sm:size-10" />
-                <span className="min-w-0 text-sm font-medium break-words">{skill}</span>
+                <span className="min-w-0 text-sm font-medium break-words">
+                  {skill}
+                </span>
               </li>
             ))}
           </ul>
         </section>
 
         <section className="flex flex-col gap-3">
-          <h4 className={sectionTitle}>CV</h4>
-          <a
-            href={cvUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex w-max items-center gap-2 rounded border-2 border-[#2b1a10] bg-[#4a8a57] px-4 py-2 font-pixel text-sm font-bold text-[#f6e7c8] uppercase shadow-[0_3px_0_#2b1a10] hover:bg-[#559863] focus-visible:ring-2 focus-visible:ring-[#f6c445] focus-visible:outline-none"
-          >
-            <Download className="size-4" strokeWidth={2.5} /> Download CV
-          </a>
+          <h4 className={sectionTitle}>Contact me</h4>
+          <ul className="flex flex-wrap gap-3">
+            {contactLinks.map(({ name: label, url, Icon }) => (
+              <li key={label}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded border-2 border-[#2b1a10] bg-[#4a8a57] px-4 py-2 font-pixel text-sm font-bold text-[#f6e7c8] uppercase shadow-[0_3px_0_#2b1a10] hover:bg-[#559863] focus-visible:ring-2 focus-visible:ring-[#f6c445] focus-visible:outline-none"
+                >
+                  <Icon className="size-4" strokeWidth={2.5} aria-hidden />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
       </article>
     </HousePanel>

@@ -83,7 +83,20 @@ export type AboutMeTypes = {
   role: string
   about: string[]
   skills: SkillTypes[]
-  cv_url: string | null
+  about_the_game: AboutTheGameTypes
+}
+
+type AboutGameItemTypes = {
+  name: string
+  description: string
+  url: string | null
+  icon: string
+}
+
+type AboutTheGameTypes = {
+  intro: string
+  sections: { title: string; items: AboutGameItemTypes[] }[]
+  outro: string | null
 }
 
 export type ShopInfoTypes = {
