@@ -4,6 +4,14 @@ An interactive 2D portfolio built with Phaser, React and Laravel, featuring a pi
 
 **Live demo:** https://meoportfolious-game.pages.dev/
 
+## Preview
+
+A 30-second walk through the town, My House and the About panel:
+
+https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
+
+[Play the live demo](https://meoportfolious-game.pages.dev/)
+
 | Repository | What it holds |
 |---|---|
 | [meoportfolious-game](https://github.com/Gilson96/meoportfolious-game) (this repo) | The game and UI: React, TypeScript and Phaser 3 |
