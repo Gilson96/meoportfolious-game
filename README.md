@@ -43,6 +43,10 @@ Browser (React + Phaser)  --/api-->  Laravel API  <--webhooks--  Shopify and oth
 
 React hosts the Phaser game and owns the app state and browser sessions. The Laravel backend stores the shop catalogue and the game and shop sessions, verifies Shopify order webhooks, processes them in a queued job and pushes the purchase to the game over Reverb.
 
+## How it was built
+
+This project is AI-assisted. I designed the architecture across the three repositories using AI to write part of the code and the art.
+
 ## Tech stack
 
 | Area | Tools |
