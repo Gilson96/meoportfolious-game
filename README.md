@@ -48,7 +48,7 @@ React hosts the Phaser game and owns the app state and browser sessions. The Lar
 | Area | Tools |
 |---|---|
 | UI and game | React 19, TypeScript, Phaser 3 with `phaser-matter-collision-plugin` |
-| Styling | Tailwind CSS 4, shadcn/ui, Base UI, Lucide icons |
+| Styling | Tailwind CSS 4, Lucide icons |
 | State and data | Zustand (persisted sessions), TanStack Query, Axios |
 | Real time | Laravel Echo with Reverb (`@laravel/echo-react`) |
 | Commerce | Shopify Storefront API client |
@@ -103,7 +103,6 @@ src/
     Hooks/                    Game config, session store, API queries, Echo
     House/                    About (including the About the game cards), contact and credits panels
     Loading/                  Loading screen
-    ui/                       shadcn/ui components
 functions/api/                Cloudflare Pages Function (API proxy)
 docs/                         Design guides and Shopify store notes
 sections/, templates/, ...    Shopify theme files for the demo store
