@@ -25,11 +25,6 @@ https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
 
 ## Challenges
 
-- **Connecting purchases to players:** Checkout happens on Shopify, outside the game. The game session ID is passed with the checkout. When Shopify sends the order webhook, the backend checks its signature before processing it.
-- **Preventing duplicate orders:** Shopify can send the same webhook more than once. Each order has a unique `external_order_id`, so duplicates are skipped and players aren't rewarded twice.
-- **Preventing unauthorised purchases:** Players could initially fake purchases or spend credits at the same time. I added purchase tokens, session locking and database transactions to prevent this. Shop sessions also expire after one hour.
-- **Fixing outdated assets:** After a deployment, browsers could load old game files and crash the game. I added a build ID to asset URLs so each deployment loads the latest files.
-- **Handling errors and mobile controls:** Failed requests or stuck checkouts could leave players unable to move. I added loading and error messages, working close buttons, a skip option for order checks, and mobile controls.
 - **Learning Phaser:** Getting familiar with Phaser and implementing game mechanics, such as making the pet follow the player and freezing movement during checkout, was one of the biggest challenges.
 
 ## Features
