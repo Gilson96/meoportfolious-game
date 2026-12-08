@@ -41,9 +41,7 @@ https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
 
 This is an AI-assisted project. I designed the architecture across three repositories and used AI to help with parts of the implementation and pixel-art generation.
 
-I was responsible for the overall design, technical decisions, integration between the different components, and testing how everything works together. The backend has a Pest test suite of 112 tests, including webhook signature checks.
-
-The world was made with:
+## The world was made with:
 
 | Tool | Role |
 |---|---|
