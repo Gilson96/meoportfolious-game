@@ -36,7 +36,9 @@ React hosts the Phaser game and owns the app state and browser sessions. The Lar
 
 ## How it was built
 
-This project is AI-assisted. I designed the architecture across the three repositories using AI to write part of the code and the art.
+This is an AI-assisted project. I designed the architecture across three repositories and used AI to help with parts of the implementation and pixel-art generation.
+
+I was responsible for the overall design, technical decisions, integration between the different components, and testing how everything works together.
 
 ## Tech stack
 
