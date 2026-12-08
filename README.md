@@ -78,8 +78,6 @@ No copy is hardcoded in the frontend. The About panel (intro, "About the game" s
 
 ### Environment variables
 
-Create a `.env` file (never commit it). Vite exposes only variables starting with `VITE_`, and all of these are public by design.
-
 | Variable | Purpose |
 |---|---|
 | `VITE_ASSETS_URL` | Base URL of the assets repo, for example `https://gilson96.github.io/meoportfolious-assets` |
