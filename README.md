@@ -1,6 +1,6 @@
 # MeoPortfolious
 
-An interactive 2D portfolio. Instead of scrolling a page, visitors walk a small pixel-art town, enter shops, buy items from real online stores and see their character change instantly.
+An interactive 2D portfolio built with Phaser, React and Laravel, featuring a pixel-art town, Shopify checkout integration and real-time order updates.
 
 **Live demo:** https://meoportfolious-game.pages.dev/
 
@@ -12,26 +12,17 @@ An interactive 2D portfolio. Instead of scrolling a page, visitors walk a small 
 
 ## How it works
 
-1. On first load the game asks the API for an anonymous **game session** (starter outfit and a credit balance) and stores its id in `sessionStorage`.
-2. Walking up to a building and pressing the prompt key opens the matching **panel** or enters the shop interior (a second Phaser scene).
-3. Opening a shop creates a **shop session** and starts a checkout against the store's real storefront.
-4. When the store reports the order, the backend verifies the webhook, records the purchase and **broadcasts** it over WebSockets (Laravel Reverb).
-5. The game is subscribed to the session's channel, so the new outfit, pet or credit balance appears on screen without a refresh.
-
-```
-Browser (React + Phaser)  --/api-->  Laravel API  <--webhooks--  Shopify and other stores
-          ^                              |
-          +------ Reverb WebSocket ------+
-```
+1. Game Session: When the game loads for the first time, it requests an anonymous game session from the Laravel API. The session includes a starter outfit and credit balance. Its ID is stored in sessionStorage to maintain the visitor's game state.
+2. Explore the Town: Visitors can walk around the town and interact with buildings. Approaching a building and pressing the interaction key opens an information panel describing the shop, the technologies used to build it, and an option to enter its interior (a separate Phaser scene).
+3. Shop and Checkout: Inside a shop, visitors can approach the self-checkout and open a popup window that redirects them to the Shopify storefront. The game session ID is passed along to associate the checkout with the visitor's game session.
+4. Order Processing and Real-Time Updates: Once an order is completed, Shopify sends a webhook to the Laravel backend. The backend verifies the request, processes and stores the order in the database, and broadcasts the order details through WebSockets. The game receives the event and updates.
 
 ## Features
 
-- Top-down town and shop interiors built with Phaser 3 and Matter physics, with collisions, y-sorted furniture, animated scenery and key prompts.
-- An "About me" panel, a contact form and info boards rendered as React panels on top of the canvas. All of their text comes from the backend API, and the "About the game" cards load their logos from the assets repo.
+- Top-down town and shop interiors built with Phaser 3 and Matter physics, with collisions, animated scenery and key prompts.
 - Buyable outfits and pets that follow the player.
 - Credit balance that updates live from the server.
 - Arcade mini-games (Snake, Tic-tac-toe, Memory) opened in an overlay.
-- Loading screen with progress, and error handling for rejected or expired sessions.
 
 ## How the world was made
 
@@ -76,8 +67,6 @@ No copy is hardcoded in the frontend. The About panel (intro, "About the game" s
 
 ### Environment variables
 
-Create a `.env` file (never commit it). Vite exposes only variables starting with `VITE_`, and all of these are public by design.
-
 | Variable | Purpose |
 |---|---|
 | `VITE_ASSETS_URL` | Base URL of the assets repo, for example `https://gilson96.github.io/meoportfolious-assets` |
@@ -85,38 +74,33 @@ Create a `.env` file (never commit it). Vite exposes only variables starting wit
 | `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME` | Public Reverb client settings for the WebSocket connection |
 | `VITE_SHOPIFY_STORE_DOMAIN` | Domain of the Shopify demo store |
 
-## Scripts
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the dev server |
-| `npm run build` | Type-check, then build to `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | Run ESLint |
-| `npm run typecheck` | Run the TypeScript compiler without emitting |
-| `npm run format` | Format with Prettier |
+## Project structure
 
 ## Project structure
 
 ```
 src/
-  App.tsx                     React shell: panels, HUD, loading, overlays
+  App.tsx                       React shell: panels, HUD, loading, overlays
+  main.tsx                      Entry point
+  index.css                     Tailwind and global styles
   components/
-    MainScene/                Phaser scenes: the town and the shop interiors
-    Entities/                 Player, pet, shops and resources
-    Hooks/                    Game config, session store, API queries, Echo
-    House/                    About (including the About the game cards), contact and credits panels
-    Loading/                  Loading screen
-functions/api/                Cloudflare Pages Function (API proxy)
-docs/                         Design guides and Shopify store notes
-sections/, templates/, ...    Shopify theme files for the demo store
+    dataTypes.ts                Shared TypeScript types
+    MainScene/                  Phaser scenes: the town and the shop interiors
+      MainScene.ts                The town: loads assets, builds the world
+      ShopScene.ts                Shop interiors
+      SmoothPixelPipeline.ts      Pixel-art rendering pipeline
+      sceneUtils.ts               Asset URLs and scene helpers
+    Entities/                   Player, pet, shops and speech bubbles
+    Hooks/                      Game config, session store, API queries, Echo, joystick
+    House/                      About, shop info, arcade overlay, credits HUD and the virtual joystick
+    Loading/                    Loading screen
+public/                         Static files served as-is (og-image.png)
+assets/, config/, layout/,
+locales/, sections/,
+snippets/, templates/           Shopify theme files for the demo store
 ```
-
-## Deployment
-
-The site is deployed on Cloudflare Pages. `functions/api/[[path]].ts` proxies `/api/*` to the backend, so the browser only talks to one origin. A `netlify.toml` with the same proxy rule is kept as an alternative host.
 
 ## Author
 
 Gilson de Almeida, Software Engineer based in UK.
-[LinkedIn](https://www.linkedin.com/in/gilson-de-almeida) | [GitHub](https://github.com/Gilson96)
+[LinkedIn](https://www.linkedin.com/in/gilson-de-almeida)
