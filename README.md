@@ -10,8 +10,6 @@ A 30-second walk through the town, My House and the About panel:
 
 https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
 
-[Play the live demo](https://meoportfolious-game.pages.dev/)
-
 | Repository | What it holds |
 |---|---|
 | [meoportfolious-game](https://github.com/Gilson96/meoportfolious-game) (this repo) | The game and UI: React, TypeScript and Phaser 3 |
@@ -23,7 +21,16 @@ https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
 1. Game Session: When the game loads for the first time, it requests an anonymous game session from the Laravel API. The session includes a starter outfit and credit balance. Its ID is stored in sessionStorage to maintain the visitor's game state.
 2. Explore the Town: Visitors can walk around the town and interact with buildings. Approaching a building and pressing the interaction key opens an information panel describing the shop, the technologies used to build it, and an option to enter its interior (a separate Phaser scene).
 3. Shop and Checkout: Inside a shop, visitors can approach the self-checkout and open a popup window that redirects them to the Shopify storefront. The game session ID is passed along to associate the checkout with the visitor's game session.
-4. Order Processing and Real-Time Updates: Once an order is completed, Shopify sends a webhook to the Laravel backend. The backend verifies the request, processes and stores the order in the database, and broadcasts the order details through WebSockets. The game receives the event and updates.
+4. Order Processing and Real-Time Updates: Once an order is completed, Shopify sends a webhook to the Laravel backend. The backend verifies the request, processes and stores the order in the database, and broadcasts the order details through WebSockets. The game receives the event and updates the game's state in real time.
+
+## Challenges
+
+- **Connecting purchases to players:** Checkout happens on Shopify, outside the game. The game session ID is passed with the checkout. When Shopify sends the order webhook, the backend checks its signature before processing it.
+- **Preventing duplicate orders:** Shopify can send the same webhook more than once. Each order has a unique `external_order_id`, so duplicates are skipped and players aren't rewarded twice.
+- **Preventing unauthorised purchases:** Players could initially fake purchases or spend credits at the same time. I added purchase tokens, session locking and database transactions to prevent this. Shop sessions also expire after one hour.
+- **Fixing outdated assets:** After a deployment, browsers could load old game files and crash the game. I added a build ID to asset URLs so each deployment loads the latest files.
+- **Handling errors and mobile controls:** Failed requests or stuck checkouts could leave players unable to move. I added loading and error messages, working close buttons, a skip option for order checks, and mobile controls.
+- **Learning Phaser:** Getting familiar with Phaser and implementing game mechanics, such as making the pet follow the player and freezing movement during checkout, was one of the biggest challenges.
 
 ## Features
 
@@ -32,21 +39,19 @@ https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
 - Credit balance that updates live from the server.
 - Arcade mini-games (Snake, Tic-tac-toe, Memory) opened in an overlay.
 
-## How the world was made
+## How it was built
+
+This is an AI-assisted project. I designed the architecture across three repositories and used AI to help with parts of the implementation and pixel-art generation.
+
+I was responsible for the overall design, technical decisions, integration between the different components, and testing how everything works together. The backend has a Pest test suite of 112 tests, including webhook signature checks.
+
+The world was made with:
 
 | Tool | Role |
 |---|---|
 | [PixelLab](https://www.pixellab.ai) | Characters, buildings, pets and scenery were generated one by one with this AI pixel art tool |
 | [Tiled](https://www.mapeditor.org) | The town layout and maps |
 | [Phaser](https://phaser.io) | The game world: movement, collisions and animations |
-
-React hosts the Phaser game and owns the app state and browser sessions. The Laravel backend stores the shop catalogue and the game and shop sessions, verifies Shopify order webhooks, processes them in a queued job and pushes the purchase to the game over Reverb.
-
-## How it was built
-
-This is an AI-assisted project. I designed the architecture across three repositories and used AI to help with parts of the implementation and pixel-art generation.
-
-I was responsible for the overall design, technical decisions, integration between the different components, and testing how everything works together.
 
 ## Tech stack
 
@@ -58,7 +63,7 @@ I was responsible for the overall design, technical decisions, integration betwe
 | Real time | Laravel Echo with Reverb (`@laravel/echo-react`) |
 | Commerce | Shopify Storefront API client |
 | Tooling | Vite, ESLint, Prettier |
-| Hosting | Cloudflare Pages, with a Pages Function that proxies `/api/*` to the backend |
+| Hosting | Cloudflare Pages (front end), Laravel Cloud (API), GitHub Pages (assets) |
 
 ## Getting started
 
@@ -77,14 +82,14 @@ No copy is hardcoded in the frontend. The About panel (intro, "About the game" s
 
 ### Environment variables
 
+Create a `.env` file (never commit it). Vite exposes only variables starting with `VITE_`, and all of these are public by design.
+
 | Variable | Purpose |
 |---|---|
 | `VITE_ASSETS_URL` | Base URL of the assets repo, for example `https://gilson96.github.io/meoportfolious-assets` |
 | `VITE_API_URL` | API base URL (leave unset to use the `/api` proxy) |
 | `VITE_REVERB_APP_KEY`, `VITE_REVERB_HOST`, `VITE_REVERB_PORT`, `VITE_REVERB_SCHEME` | Public Reverb client settings for the WebSocket connection |
 | `VITE_SHOPIFY_STORE_DOMAIN` | Domain of the Shopify demo store |
-
-## Project structure
 
 ## Project structure
 
