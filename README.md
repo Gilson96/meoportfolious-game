@@ -18,10 +18,10 @@ https://github.com/user-attachments/assets/4393aaac-372e-49af-9c49-cbebf34835f3
 
 ## How it works
 
-1. Game Session: When the game loads for the first time, it requests an anonymous game session from the Laravel API. The session includes a starter outfit and credit balance. Its ID is stored in sessionStorage to maintain the visitor's game state.
-2. Explore the Town: Visitors can walk around the town and interact with buildings. Approaching a building and pressing the interaction key opens an information panel describing the shop, the technologies used to build it, and an option to enter its interior (a separate Phaser scene).
-3. Shop and Checkout: Inside a shop, visitors can approach the self-checkout and open a popup window that redirects them to the Shopify storefront. The game session ID is passed along to associate the checkout with the visitor's game session.
-4. Order Processing and Real-Time Updates: Once an order is completed, Shopify sends a webhook to the Laravel backend. The backend verifies the request, processes and stores the order in the database, and broadcasts the order details through WebSockets. The game receives the event and updates the game's state in real time.
+**1. Game Session**: When the game loads for the first time, it requests an anonymous game session from the Laravel API. The session includes a starter outfit and credit balance. Its ID is stored in sessionStorage to maintain the visitor's game state.
+**2. Explore the Town**: Visitors can walk around the town and interact with buildings. Approaching a building and pressing the interaction key opens an information panel describing the shop, the technologies used to build it, and an option to enter its interior (a separate Phaser scene).
+**3. Shop and Checkout**: Inside a shop, visitors can approach the self-checkout and open a popup window that redirects them to the Shopify storefront. The game session ID is passed along to associate the checkout with the visitor's game session.
+**4. Order Processing and Real-Time Updates**: Once an order is completed, Shopify sends a webhook to the Laravel backend. The backend verifies the request, processes and stores the order in the database, and broadcasts the order details through WebSockets. The game receives the event and updates the game's state in real time.
 
 ## Challenges
 
