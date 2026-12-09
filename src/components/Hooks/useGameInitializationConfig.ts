@@ -130,6 +130,11 @@ export const usePhaserGameConfig = (
     gameRef.current?.events.emit("close-panel")
   }, [gameRef])
 
+  const openAbout = useCallback(() => {
+    setPanel("about")
+    gameRef.current?.events.emit("about-opened")
+  }, [gameRef])
+
   const closeGuidepost = useCallback(() => {
     setGuidepost(null)
     gameRef.current?.events.emit("close-guidepost")
@@ -156,6 +161,7 @@ export const usePhaserGameConfig = (
     closeArcade,
     shopId,
     panel,
+    openAbout,
     closePanel,
     percent,
     ready,

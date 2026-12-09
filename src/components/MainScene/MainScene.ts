@@ -18,6 +18,7 @@ export default class MainScene extends Phaser.Scene {
   guideposts: GuidepostTypes[] = []
   signPrompt!: Phaser.GameObjects.Sprite
   readingSign = false
+  readingAbout = false
   shops: ShopEntryTypes[] = []
   mapSize = { width: 0, height: 0 }
 
@@ -121,6 +122,17 @@ export default class MainScene extends Phaser.Scene {
       this.unfreezePlayer()
     }
 
+    const openAbout = () => {
+      if (!this.scene.isActive() || this.readingAbout) return
+      this.readingAbout = true
+      this.freezePlayer()
+    }
+    const closeAbout = () => {
+      if (!this.readingAbout) return
+      this.readingAbout = false
+      this.unfreezePlayer()
+    }
+
     this.events.on("wake", () => {
       this.cameras.main.fadeIn(FADE_MS)
       this.unfreezePlayer()
@@ -133,6 +145,8 @@ export default class MainScene extends Phaser.Scene {
     const gameEvents: [string, (...args: never[]) => void][] = [
       ["enter-shop", enterFromPanel],
       ["close-guidepost", closeSign],
+      ["about-opened", openAbout],
+      ["close-panel", closeAbout],
       ["pet-purchased", this.loadPet],
       ["pet-loaded", this.addPet],
     ]

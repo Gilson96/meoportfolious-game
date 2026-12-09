@@ -109,6 +109,7 @@ export default class StoreScene extends Phaser.Scene {
     })
     this.input.keyboard!.on("keydown", this.interact, this)
     this.game.events.on("close-panel", this.closePanel, this)
+    this.game.events.on("about-opened", this.openAbout, this)
     this.game.events.on("close-arcade", this.closeArcade, this)
     this.game.events.on("close-checkout", this.returnFromCheckout, this)
     this.game.events.on("skip-checkout-wait", this.finishCheckout, this)
@@ -128,6 +129,7 @@ export default class StoreScene extends Phaser.Scene {
     this.events.once("shutdown", () => {
       this.scale.off("resize", this.fitCameraToScreen, this)
       this.game.events.off("close-panel", this.closePanel, this)
+      this.game.events.off("about-opened", this.openAbout, this)
       this.game.events.off("close-arcade", this.closeArcade, this)
       this.game.events.off("close-checkout", this.returnFromCheckout, this)
       this.game.events.off("skip-checkout-wait", this.finishCheckout, this)
@@ -256,6 +258,10 @@ export default class StoreScene extends Phaser.Scene {
     this.state = "walking"
     setFrozen(this, this.player, false)
     this.showPrompt()
+  }
+
+  openAbout() {
+    if (this.state === "walking") this.pause("panel")
   }
 
   closePanel() {

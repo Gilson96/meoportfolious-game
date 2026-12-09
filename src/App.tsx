@@ -9,12 +9,14 @@ import { CreditsHud } from './components/House/CreditsHud'
 import { GameSessionEvents } from './components/Hooks/useEcho'
 import { ArcadeOverlay } from './components/House/ArcadeOverlay'
 import { VirtualJoystick } from './components/House/VirtualJoystick'
+import { AboutButton } from './components/House/AboutButton'
+import { ControlsHint } from './components/House/ControlsHint'
 import type { ItemTypes } from './components/dataTypes'
 
 export function App() {
   const containerRef = useRef<HTMLDivElement>(null)
   const gameRef = useRef<Phaser.Game | null>(null)
-  const { guidepost, closeGuidepost, enterShopFromPanel, shopId, panel, closePanel, percent, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
+  const { guidepost, closeGuidepost, enterShopFromPanel, shopId, panel, openAbout, closePanel, percent, ready, checkout, arcadeGame, closeArcade, isError } = usePhaserGameConfig(containerRef, gameRef);
   const { isError: createSessionError } = useSaveGameSession();
   const [playIntro] = useState(() => !useSessionId.getState().gameSessionId)
   const [loadingDone, setLoadingDone] = useState(false)
@@ -51,6 +53,12 @@ export function App() {
       <GameSessionEvents onUpdate={onPurchase} onPet={onPet} />
       {loadingDone && <CreditsHud />}
       {loadingDone && <VirtualJoystick />}
+      {loadingDone && !panel && !guidepost && !arcadeGame && !checkout && (
+        <>
+          <AboutButton onOpen={openAbout} />
+          <ControlsHint />
+        </>
+      )}
       {arcadeGame && <ArcadeOverlay game={arcadeGame} onClose={closeArcade} />}
       {(checkout === 'open' || checkout === 'receiving') && (
         <div

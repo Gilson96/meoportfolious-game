@@ -19,7 +19,7 @@ export default class SpeechBubble extends Phaser.GameObjects.Container {
   private boxHeight = 0
   private bubbleScale = 1
 
-  constructor({ scene, target, text, depth, typeSpeed = 35, lingerMs = 2500, onClose }: SpeechBubbleOptionsTypes) {
+  constructor({ scene, target, text, depth, typeSpeed = 14, lingerMs = 2000, onClose }: SpeechBubbleOptionsTypes) {
     super(scene, 0, 0)
     this.target = target
     this.onClose = onClose
