@@ -109,6 +109,15 @@ locales/, sections/,
 snippets/, templates/           Shopify theme files for the demo store
 ```
 
+## Shopify theme
+
+The folders `layout/`, `sections/`, `snippets/`, `templates/`, `locales/`, `config/` and `assets/` are not part of the game. They are the Liquid theme for the demo Shopify store that the in-game checkout popup opens. They sit in this repo only so the storefront can be deployed from it. Vite, React and Phaser never read them.
+
+- `assets/cart.js` is the only custom logic. It reads the game session ID from `?shop_session_id=` and the purchase token from the URL fragment, keeps both in `sessionStorage`, and sends the buy request to the Laravel API. It then tells the game about the result with `postMessage`.
+- Shopify's own cart page is disabled. `cart.js` redirects `/cart` back to the shop.
+- The remaining files (`sections/`, `snippets/`, `templates/`, `layout/`) are standard theme structure: a banner scene, a product grid and product pages.
+
+  
 ## Author
 
 Gilson de Almeida, Software Engineer based in UK.
