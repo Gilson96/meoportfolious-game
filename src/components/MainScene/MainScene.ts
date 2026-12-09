@@ -8,6 +8,7 @@ import { useSessionId } from "../Hooks/store"
 import { addInfoBadge, addPrompt, asset, FADE_MS, setFrozen, setPromptShown, UI_DEPTH } from "./sceneUtils"
 
 const WELCOME_DELAY_MS = 400
+const MIN_VISIBLE_WIDTH = 360
 
 export default class MainScene extends Phaser.Scene {
   matterCollision!: PhaserMatterCollisionPlugin
@@ -87,6 +88,7 @@ export default class MainScene extends Phaser.Scene {
       else if (radius) this.matter.add.circle(x, y - colliderOffsetY, radius, { isStatic: true })
     })
 
+    this.cameras.main.setBackgroundColor("#18171c")
     this.cameras.main.setBounds(0, 0, width, height)
     this.cameras.main.startFollow(this.player, true)
     this.fitCameraToScreen()
@@ -206,7 +208,9 @@ export default class MainScene extends Phaser.Scene {
 
   fitCameraToScreen() {
     const { width, height } = this.scale.gameSize
-    this.cameras.main.setZoom(Math.max(width / this.mapSize.width, height / this.mapSize.height))
+    // Cover the screen, but on tall narrow screens don't zoom in so far that less than MIN_VISIBLE_WIDTH of the map is visible.
+    const cover = Math.max(width / this.mapSize.width, height / this.mapSize.height)
+    this.cameras.main.setZoom(Math.max(width / this.mapSize.width, Math.min(cover, width / MIN_VISIBLE_WIDTH)))
   }
 
   update() {
