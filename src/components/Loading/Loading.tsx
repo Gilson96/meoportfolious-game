@@ -60,7 +60,7 @@ export const Loading = memo(function Loading({
             Welcome to
           </span>
           <span className="pixel-title text-[clamp(2rem,8.5vw,6rem)]">
-            Meoportfolious
+            MeoPortfolious
           </span>
         </h1>
 

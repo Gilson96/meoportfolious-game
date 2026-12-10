@@ -120,5 +120,5 @@ The folders `layout/`, `sections/`, `snippets/`, `templates/`, `locales/`, `conf
   
 ## Author
 
-Gilson de Almeida, Software Engineer based in UK.
+Gilson de Almeida, Software Engineer based in the UK.
 [LinkedIn](https://www.linkedin.com/in/gilson-de-almeida)
